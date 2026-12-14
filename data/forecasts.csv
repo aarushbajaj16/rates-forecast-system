@@ -1,0 +1,1 @@
+forecast_id,created_at_utc,logged_at_utc,github_user,forecaster,version,independent,meeting_id,meeting_decision_date,outcome,prob,reason,market_snapshot_file,issue_url

@@ -1,0 +1,5 @@
+# GitHub accounts allowed to log forecasts through the issue form.
+# The repo is public, so anyone can open an issue; only these logins are logged.
+# Add your pod colleague's GitHub login here when they start logging.
+allowed_github_users:
+  - aarushbajaj16

@@ -1,0 +1,10 @@
+{"cursor": "", "markets": [
+ {"ticker": "KXCBDECISIONJAPAN-26DEC17-H25", "event_ticker": "KXCBDECISIONJAPAN-26DEC17", "yes_sub_title": "Hike 25bps", "status": "active",
+  "yes_bid": 97, "yes_ask": 99, "last_price": 98, "volume": 12000, "open_interest": 5000, "close_time": "2026-12-18T03:30:00Z"},
+ {"ticker": "KXCBDECISIONJAPAN-26DEC17-H0", "event_ticker": "KXCBDECISIONJAPAN-26DEC17", "yes_sub_title": "Maintain current rate", "status": "active",
+  "yes_bid_dollars": "0.0100", "yes_ask_dollars": "0.0200", "last_price_dollars": "0.0150", "volume": 800, "open_interest": 300, "close_time": "2026-12-18T03:30:00Z"},
+ {"ticker": "KXCBDECISIONJAPAN-27JAN21-H25", "event_ticker": "KXCBDECISIONJAPAN-27JAN21", "yes_sub_title": "Hike 25bps", "status": "active",
+  "yes_bid": 5, "yes_ask": 8, "last_price": 6, "volume": 50, "open_interest": 40, "close_time": "2027-01-22T03:30:00Z"},
+ {"ticker": "KXCBDECISIONJAPAN-27JAN20-X", "event_ticker": "KXCBDECISIONJAPAN-27JAN20", "yes_sub_title": "Something new", "status": "active",
+  "yes_bid": 1, "yes_ask": 2, "last_price": 1, "volume": 0, "open_interest": 0, "close_time": "2027-01-22T03:30:00Z"}
+]}

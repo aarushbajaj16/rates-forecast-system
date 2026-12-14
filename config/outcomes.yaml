@@ -1,0 +1,32 @@
+# Mapping from each venue's outcome labels to one shared set of outcome codes.
+# Facts about how venues name their contracts, not judgement. Labels are matched
+# case-insensitively after trimming. Anything not listed is stored as "unmapped"
+# with its raw label kept, so nothing is silently dropped or guessed.
+#
+# Outcome codes (change in the policy rate at that meeting):
+#   cut_gt25  cut by more than 25bp      hike25    hike by exactly 25bp
+#   cut25     cut by 25bp                hike_gt25 hike by more than 25bp (Polymarket: "50+ bps")
+#   (cut_gt25 likewise covers Polymarket's "50+ bps decrease")
+#   cut_any   any cut (Polymarket lumps all cuts together)
+#   hold      no change
+codes: [cut_gt25, cut25, cut_any, hold, hike25, hike_gt25]
+
+# Outcomes a typed forecast must give a probability for (they must sum to 100%).
+forecast_outcomes: [cut_any, hold, hike25, hike_gt25]
+
+kalshi:
+  "cut more than 25bps": cut_gt25
+  "cut >25bps": cut_gt25
+  "cut 25bps": cut25
+  "maintain current rate": hold
+  "hold": hold
+  "hike 25bps": hike25
+  "hike more than 25bps": hike_gt25
+  "hike >25bps": hike_gt25
+polymarket:
+  "decrease rates": cut_any       # older markets lump all cuts together
+  "25 bps decrease": cut25
+  "50+ bps decrease": cut_gt25
+  "no change": hold
+  "25 bps increase": hike25
+  "50+ bps increase": hike_gt25

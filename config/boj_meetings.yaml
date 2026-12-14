@@ -1,0 +1,28 @@
+# BoJ Monetary Policy Meeting calendar.
+# Facts, not judgement. Source: the BoJ's official schedule,
+#   https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm
+# Checked against that page on 2026-12-14. Re-check whenever the BoJ publishes
+# a new year's schedule (usually around June/July) and add it here.
+#
+# id         = year-month of the decision (second) day; used everywhere as meeting_id
+# start      = first day of the two-day meeting (Kalshi names its events by this day)
+# decision   = second day, when the statement is released (around noon JST)
+source: https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm
+checked_on: 2026-12-14
+meetings:
+  - {id: "2026-01", start: 2026-01-22, decision: 2026-01-23}
+  - {id: "2026-03", start: 2026-03-18, decision: 2026-03-19}
+  - {id: "2026-04", start: 2026-04-27, decision: 2026-04-28}
+  - {id: "2026-06", start: 2026-06-15, decision: 2026-06-16}
+  - {id: "2026-07", start: 2026-07-30, decision: 2026-07-31}
+  - {id: "2026-09", start: 2026-09-17, decision: 2026-09-18}
+  - {id: "2026-10", start: 2026-10-29, decision: 2026-10-30}
+  - {id: "2026-12", start: 2026-12-17, decision: 2026-12-18}
+  - {id: "2027-01", start: 2027-01-21, decision: 2027-01-22}
+  - {id: "2027-03", start: 2027-03-17, decision: 2027-03-18}
+  - {id: "2027-04", start: 2027-04-27, decision: 2027-04-28}
+  - {id: "2027-06", start: 2027-06-10, decision: 2027-06-11}
+  - {id: "2027-07", start: 2027-07-21, decision: 2027-07-22}
+  - {id: "2027-09", start: 2027-09-21, decision: 2027-09-22}
+  - {id: "2027-10", start: 2027-10-28, decision: 2027-10-29}
+  - {id: "2027-12", start: 2027-12-16, decision: 2027-12-17}

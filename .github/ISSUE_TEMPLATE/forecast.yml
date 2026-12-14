@@ -1,0 +1,76 @@
+name: Forecast
+description: Log a probability forecast for a BoJ meeting. Timestamped by GitHub when you submit.
+title: "Forecast: "
+labels: ["forecast"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issue's creation time (set by GitHub's servers) is the forecast time. A bot copies
+        your numbers into `data/forecasts.csv` within a minute or two, together with a market
+        snapshot taken at that moment. **Editing this issue later changes nothing in the log.**
+        To correct a forecast, open a new issue. Every forecast counts, including dull ones.
+        Probabilities are in percent and must sum to 100.
+  - type: dropdown
+    id: meeting
+    attributes:
+      label: Meeting
+      description: Dates from the BoJ's official schedule (config/boj_meetings.yaml).
+      options:
+        - 2026-12 (decision 18 Dec 2026)
+        - 2027-01 (decision 22 Jan 2027)
+        - 2027-03 (decision 18 Mar 2027)
+        - 2027-04 (decision 28 Apr 2027)
+        - 2027-06 (decision 11 Jun 2027)
+        - 2027-07 (decision 22 Jul 2027)
+        - 2027-09 (decision 22 Sep 2027)
+        - 2027-10 (decision 29 Oct 2027)
+        - 2027-12 (decision 17 Dec 2027)
+    validations:
+      required: true
+  - type: input
+    id: forecaster
+    attributes:
+      label: Forecaster
+      description: Your name as it should appear in the log.
+    validations:
+      required: true
+  - type: input
+    id: p_cut
+    attributes:
+      label: P(cut, any size) %
+      placeholder: "0"
+    validations:
+      required: true
+  - type: input
+    id: p_hold
+    attributes:
+      label: P(hold) %
+    validations:
+      required: true
+  - type: input
+    id: p_hike25
+    attributes:
+      label: P(hike 25bp) %
+    validations:
+      required: true
+  - type: input
+    id: p_hike_gt25
+    attributes:
+      label: P(hike more than 25bp) %
+      placeholder: "0"
+    validations:
+      required: true
+  - type: input
+    id: reason
+    attributes:
+      label: One-line reason
+      description: Why you differ from the market, or "agree with market".
+    validations:
+      required: true
+  - type: checkboxes
+    id: independence
+    attributes:
+      label: Independence
+      options:
+        - label: I wrote these numbers before seeing anyone else's forecast for this meeting

@@ -1,0 +1,9 @@
+{"id": "9001", "slug": "bank-of-japan-decision-in-december-2026", "title": "Bank of Japan Decision in December?", "endDate": "2026-12-18T12:00:00Z", "closed": false,
+ "markets": [
+  {"id": "m1", "conditionId": "0xaaa", "groupItemTitle": "25 bps increase", "outcomes": "[\"Yes\", \"No\"]", "outcomePrices": "[\"0.985\", \"0.015\"]",
+   "bestBid": 0.98, "bestAsk": 0.99, "lastTradePrice": 0.985, "volumeNum": 250000.5, "closed": false},
+  {"id": "m2", "conditionId": "0xbbb", "groupItemTitle": "No change", "outcomes": "[\"Yes\", \"No\"]", "outcomePrices": "[\"0.012\", \"0.988\"]",
+   "bestBid": 0.01, "bestAsk": 0.015, "lastTradePrice": 0.012, "volume": "12000", "closed": false},
+  {"id": "m3", "conditionId": "0xccc", "groupItemTitle": "Some odd bracket", "outcomes": "[\"Yes\", \"No\"]", "outcomePrices": "[\"0.008\", \"0.992\"]",
+   "bestBid": 0.001, "bestAsk": 0.005, "lastTradePrice": 0.003, "volumeNum": 10, "closed": false}
+ ]}

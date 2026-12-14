@@ -1,0 +1,52 @@
+# Data schema
+
+All files are append-only. Corrections are new rows, never edits.
+
+## data/snapshots/YYYY/<timestamp>_<trigger>.csv
+
+One file per run, one row per (venue, meeting, outcome). Raw prices only.
+
+| column | meaning |
+|---|---|
+| fetched_at_utc | runner clock (UTC) at the start of the run; use this, not the cron time |
+| trigger | `scheduled`, `manual`, `forecast-<issue number>` |
+| venue | `kalshi` or `polymarket` |
+| meeting_id | `YYYY-MM` of the decision day, from config/boj_meetings.yaml; blank if the market's date matches no official meeting |
+| meeting_decision_date | decision (second) day of the meeting |
+| calendar_match | `False` means the venue's market could not be tied to an official meeting date. It is kept, not guessed |
+| venue_event_id / venue_event_title | Kalshi event ticker / Polymarket event slug and title |
+| venue_market_id | Kalshi market ticker / Polymarket market id |
+| outcome_label_raw | the venue's own label |
+| outcome | shared code from config/outcomes.yaml, or `unmapped` |
+| yes_bid, yes_ask, last_price | YES side, dollars per $1 payout |
+| quoted_price | Polymarket's displayed YES price; blank for Kalshi |
+| volume, open_interest | as reported by the venue (open interest Kalshi only) |
+| venue_status | venue's market status |
+
+### Prices are not probabilities (yet)
+
+Kalshi names events by the meeting's **first** day (e.g. `-26DEC17` for the 17–18 Dec 2026 meeting).
+YES prices across outcomes need not sum to 1, there is a bid-ask spread, thin markets have stale
+last prices, and prices are risk-neutral. Converting prices to probabilities is a later, explicit step.
+
+`data/snapshots/fetch_log.csv` has one line per venue per run: status, rows, error.
+
+## data/forecasts.csv (long format)
+
+One row per (forecast, meeting, outcome). A one-meeting forecast is 4 rows; a path forecast
+later is simply more rows with the same `forecast_id`. No migration needed.
+
+| column | meaning |
+|---|---|
+| forecast_id | `issue-<n>` for typed forecasts; code-generated versions A/B will use their own ids |
+| created_at_utc | the issue's server-side creation time = the forecast time |
+| logged_at_utc | when the bot wrote the row |
+| github_user / forecaster | issue author / name typed in the form |
+| version | `C` for every typed forecast (judgement). `A` market-only and `B` rules come from code later |
+| independent | ticked "wrote this before seeing anyone else's forecast" |
+| meeting_id, meeting_decision_date | from the official calendar |
+| outcome | `cut_any`, `hold`, `hike25`, `hike_gt25` |
+| prob | typed percent / 100, not renormalised (sum must be 100 ± 0.1 to be accepted) |
+| reason | one line |
+| market_snapshot_file | the snapshot taken when this forecast was logged |
+| issue_url | link to the issue |

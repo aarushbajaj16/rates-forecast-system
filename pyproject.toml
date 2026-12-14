@@ -1,0 +1,19 @@
+[project]
+name = "boj"
+version = "0.1.0"
+description = "Market-anchored, scenario-based BoJ rate path forecasting with a timestamped, scored log"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31", "PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["boj"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

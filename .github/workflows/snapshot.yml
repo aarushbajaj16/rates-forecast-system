@@ -1,0 +1,36 @@
+name: Daily market snapshot
+
+on:
+  schedule:
+    # 07:00 UTC = 16:00 JST, after the Tokyo close. GitHub may start this late;
+    # the true time is in each row's fetched_at_utc and in the commit.
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Fetch Kalshi and Polymarket
+        id: fetch
+        continue-on-error: true
+        run: python -m boj.snapshot --trigger ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
+      - name: Commit snapshot (server-side timestamp)
+        run: scripts/commit_data.sh "Market snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+      - name: Fail the run if any venue failed
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "A venue failed; see data/snapshots/fetch_log.csv" >&2
+          exit 1
