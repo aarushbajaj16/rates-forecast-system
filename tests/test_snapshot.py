@@ -86,3 +86,11 @@ def test_cli_with_output_dir_outside_repo_reports_absolute_path(tmp_path, monkey
     assert snap.main(["--trigger", "ci-dry-run", "--out-dir", str(tmp_path)]) == 0
     line = next(l for l in capsys.readouterr().out.splitlines() if l.startswith("snapshot_file="))
     assert line.startswith(f"snapshot_file={tmp_path}")
+
+
+def test_polymarket_separate_cut_brackets_are_mapped():
+    # Seen live on 14 Dec 2026: Polymarket now splits cuts into two brackets.
+    from boj.snapshot import _outcome
+    assert _outcome("polymarket", "25 bps decrease") == "cut25"
+    assert _outcome("polymarket", "50+ bps decrease") == "cut_gt25"
+    assert _outcome("polymarket", "No Change") == "hold"
