@@ -256,7 +256,11 @@ def main(argv=None) -> int:
     p.add_argument("--print", action="store_true", help="print rows (used by the CI dry run)")
     args = p.parse_args(argv)
     res = take_snapshot(Path(args.out_dir), trigger=args.trigger)
-    print(f"snapshot_file={res.path.relative_to(REPO_ROOT).as_posix() if res.path else ''}")
+    shown = ""
+    if res.path:
+        shown = (res.path.resolve().relative_to(REPO_ROOT).as_posix()
+                 if res.path.resolve().is_relative_to(REPO_ROOT) else str(res.path))
+    print(f"snapshot_file={shown}")
     print(f"rows={len(res.rows)} errors={res.errors}", file=sys.stderr)
     if args.print:
         for r in res.rows:

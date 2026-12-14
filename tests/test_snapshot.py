@@ -76,3 +76,13 @@ def test_take_snapshot_writes_one_file_and_records_a_failing_venue(tmp_path):
     assert result.errors == {"polymarket": "ConnectionError: boom"}
     log = list(csv.DictReader((tmp_path / "fetch_log.csv").open()))
     assert {(l["venue"], l["status"]) for l in log} == {("kalshi", "ok"), ("polymarket", "error")}
+
+
+def test_cli_with_output_dir_outside_repo_reports_absolute_path(tmp_path, monkeypatch, capsys):
+    # Regression: the CI dry run writes to /tmp and crashed computing a repo-relative path.
+    import boj.snapshot as snap
+    monkeypatch.setattr(snap, "DEFAULT_FETCHERS", {"kalshi": lambda m: parse_kalshi(
+        json.loads((FIX / "kalshi_markets.json").read_text())["markets"], m)})
+    assert snap.main(["--trigger", "ci-dry-run", "--out-dir", str(tmp_path)]) == 0
+    line = next(l for l in capsys.readouterr().out.splitlines() if l.startswith("snapshot_file="))
+    assert line.startswith(f"snapshot_file={tmp_path}")
