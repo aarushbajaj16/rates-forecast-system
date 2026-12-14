@@ -1,1 +1,37 @@
 # rates-forecast-system
+
+A market-anchored, scenario-based forecasting system for the Bank of Japan's policy
+rate path, with a public, server-timestamped, scored forecast log.
+Design and reasoning: [CLAUDE.md](CLAUDE.md). Data columns: [docs/data_schema.md](docs/data_schema.md).
+
+## What runs today (slice 1)
+
+| Piece | Where | What it does |
+|---|---|---|
+| Daily snapshot | `.github/workflows/snapshot.yml`, `boj/snapshot.py` | 07:00 UTC daily: raw Kalshi and Polymarket prices for every open BoJ meeting market, committed by the Actions bot |
+| Forecast log | `.github/ISSUE_TEMPLATE/forecast.yml`, `.github/workflows/forecast.yml`, `boj/forecast_log.py` | Open a **Forecast** issue; a bot validates it, takes a market snapshot, appends to `data/forecasts.csv`, and replies |
+| Meeting calendar | `config/boj_meetings.yaml` | Copied from the BoJ's official schedule |
+
+## Logging a forecast
+
+1. Issues → New issue → **Forecast**.
+2. Pick the meeting, type probabilities in percent (they must sum to 100), add a one-line reason.
+3. Submit. The issue's creation time is the forecast time. Don't edit afterwards: open a new issue to correct.
+
+Forecasts must be opened before 00:00 Tokyo time on decision day.
+Only GitHub users listed in `config/forecasters.yaml` are logged.
+
+## Why timestamps are trustworthy
+
+Git commit dates can be backdated. These can't: the issue's `created_at` is set by GitHub,
+and data commits are made by GitHub Actions on GitHub's servers.
+
+## Running locally
+
+```
+pip install -e ".[dev]"
+pytest
+python -m boj.snapshot --trigger manual --out-dir /tmp/snap --print
+```
+
+RateProbability is **not** used: its terms forbid automated access and redistribution.

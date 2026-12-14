@@ -1,0 +1,54 @@
+name: Log forecast
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  log:
+    if: contains(github.event.issue.labels.*.name, 'forecast') || startsWith(github.event.issue.title, 'Forecast')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Validate forecast
+        id: check
+        run: python -m boj.forecast_log --event-path "$GITHUB_EVENT_PATH" --check-only
+      - name: Market snapshot at forecast time
+        id: snap
+        if: steps.check.outputs.status == 'valid'
+        continue-on-error: true
+        run: python -m boj.snapshot --trigger "forecast-${{ github.event.issue.number }}" | tee -a "$GITHUB_OUTPUT"
+      - name: Append to data/forecasts.csv
+        id: log
+        if: steps.check.outputs.status == 'valid'
+        run: python -m boj.forecast_log --event-path "$GITHUB_EVENT_PATH" --snapshot-file "${{ steps.snap.outputs.snapshot_file }}"
+      - name: Commit
+        if: steps.check.outputs.status == 'valid'
+        run: scripts/commit_data.sh "Log forecast from issue #${{ github.event.issue.number }}"
+      - name: Reply on the issue
+        if: steps.check.outputs.status == 'valid' || steps.check.outputs.status == 'rejected'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_STATUS: ${{ steps.check.outputs.status }}
+          CHECK_MSG: ${{ steps.check.outputs.message }}
+          LOG_STATUS: ${{ steps.log.outputs.status }}
+          SNAP: ${{ steps.snap.outputs.snapshot_file }}
+        run: |
+          if [ "$CHECK_STATUS" = "rejected" ]; then
+            body="Not logged: $CHECK_MSG. Open a new issue with corrected numbers."
+          else
+            body="Logged ($LOG_STATUS) at $(date -u +%Y-%m-%dT%H:%M:%SZ) in data/forecasts.csv. Market snapshot: ${SNAP:-none (fetch failed)}. Later edits to this issue are not recorded."
+          fi
+          gh api "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" -f body="$body"
