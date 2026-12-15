@@ -38,11 +38,11 @@ later is simply more rows with the same `forecast_id`. No migration needed.
 
 | column | meaning |
 |---|---|
-| forecast_id | `issue-<n>` for typed forecasts; code-generated versions A/B will use their own ids |
+| forecast_id | `issue-<n>` for typed forecasts; `A-<snapshot time>` / `B-<snapshot time>` for code-generated ones |
 | created_at_utc | the issue's server-side creation time = the forecast time |
 | logged_at_utc | when the bot wrote the row |
 | github_user / forecaster | issue author / name typed in the form |
-| version | `C` for every typed forecast (judgement). `A` market-only and `B` rules come from code later |
+| version | `C` for every typed forecast (judgement). `A` market only and `B` rules are written by `boj/model_forecast.py` after each daily snapshot (B only once the rulebook is frozen); for A/B, `created_at_utc` is the snapshot time, `forecaster` is `model`, and `reason` names the venues or the rulebook and signals used |
 | independent | ticked "wrote this before seeing anyone else's forecast" |
 | meeting_id, meeting_decision_date | from the official calendar |
 | outcome | `cut_any`, `hold`, `hike25`, `hike_gt25` |
@@ -50,3 +50,15 @@ later is simply more rows with the same `forecast_id`. No migration needed.
 | reason | one line |
 | market_snapshot_file | the snapshot taken when this forecast was logged |
 | issue_url | link to the issue |
+
+## data/signals.csv
+
+One row per observed signal. Append-only. Read by `boj/update.py` for version B.
+
+| column | meaning |
+|---|---|
+| observed_at_utc | when the information became **public** (the story's or release's own timestamp), not when you typed it. Only rows at or before a snapshot's time are used for it |
+| signal_id | a key under `signals:` in the rulebook; anything else is rejected |
+| value | number on the scale the rulebook gives for that signal (e.g. +1 / -1, or a surprise in pp) |
+| source_url | link to the story or release, so the timestamp can be checked |
+| note | one line |
