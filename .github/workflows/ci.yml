@@ -31,3 +31,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - run: python -m boj.snapshot --trigger ci-dry-run --out-dir /tmp/snap --print
+      - name: Versions A and B on the dry-run snapshot (printed, not logged)
+        run: python -m boj.model_forecast --snapshot-file "$(ls /tmp/snap/*/*.csv | head -1)"

@@ -1,0 +1,93 @@
+# Rulebook v1: how version B moves away from the market.  AARUSH'S JUDGEMENT FILE.
+#
+# >>> TEMPLATE. Every number marked PLACEHOLDER was put here by Claude so the code
+# >>> runs. None of them is a view. With every log_lr at 0, version B = version A.
+#
+# Maths: docs/update_maths.md.  Code: boj/update.py, boj/market_prior.py.
+#
+# Rules for editing (so the track record stays honest):
+# * status: placeholder -> B is printed but never logged. Set status: frozen (and
+#   frozen_on) only when you are happy with every number. From then on B is logged
+#   daily by the bot.
+# * Never edit a frozen file. Copy it to rulebook_v2.yaml, change that, add a
+#   changelog entry, and point the workflow at it. Changes apply to future
+#   forecasts only.
+# * log_lr values should be ESTIMATED (estimate.py, a later slice: logistic
+#   regression with logit(market prob) as an offset, ridge-shrunk to 0), not chosen.
+#   If you do set one by judgement before then, write source: judgement and why.
+
+version: 1
+status: placeholder          # placeholder | frozen
+frozen_on: null              # YYYY-MM-DD when frozen
+changelog:
+  - "v1 template (Claude, 2026-12-15): structure only, all effects 0."
+
+# ---- Layer 1: turning snapshot prices into the market prior (method choices) ----
+market_prior:
+  venues: [kalshi, polymarket]   # which venues, in order of preference
+  combine: mean                  # mean | first
+  sum_tolerance: 0.10            # skip a venue whose prices for a meeting sum outside 1 +/- this
+  prob_floor: 0.002              # PLACEHOLDER: minimum probability for any outcome
+
+# ---- Layer 4: the update ----
+update:
+  reference_outcome: hold        # log-odds are measured against this outcome
+  cap_log_odds: 0.5              # PLACEHOLDER: max |shift| in log-odds per outcome (0.5 = odds x1.65 at most)
+
+# Correlated signals share a cluster; only one signal per cluster counts (the largest effect).
+clusters:
+  leak_cycle:        "Domestic press stories (Nikkei, Jiji, NHK, Kyodo) on what the BoJ is leaning towards. BoJ-only."
+  board_communication: "Ueda, deputy governors and board members signalling the next move. Same board view, one vote."
+  inflation_data:    "Inflation prints vs consensus (Tokyo CPI, national core CPI). Generic: pool across central banks."
+  wages:             "Shunto results and wage data vs expectations."
+
+signals:
+  # Each signal:
+  #   cluster            one of the clusters above
+  #   value              what number you record in data/signals.csv, and its sign convention
+  #   meetings_ahead     1 = next open meeting only; 2 = next two; null = every meeting
+  #   expires_after_days stop counting this many days after publication
+  #   log_lr             residual log likelihood ratio vs hold, PER UNIT of value, for each other outcome
+  #   source             'placeholder', 'judgement: <why>', or 'estimated: <file, sample, date>'
+  press_leak:
+    cluster: leak_cycle
+    value: "+1 story says BoJ leaning to hike at next meeting; -1 leaning to hold / no rush"
+    meetings_ahead: 1
+    expires_after_days: 21
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  ueda_speech:
+    cluster: board_communication
+    value: "+1 hawkish vs previous communication; -1 dovish; 0 no change"
+    meetings_ahead: 2
+    expires_after_days: 30
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  deputy_governor_speech:
+    cluster: board_communication
+    value: "+1 hawkish; -1 dovish; 0 no change"
+    meetings_ahead: 2
+    expires_after_days: 30
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  tokyo_core_cpi_surprise:
+    cluster: inflation_data
+    value: "actual minus consensus, y/y core CPI, in percentage points (e.g. 0.2)"
+    meetings_ahead: null
+    expires_after_days: 35
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  national_core_cpi_surprise:
+    cluster: inflation_data
+    value: "actual minus consensus, y/y core CPI, in percentage points"
+    meetings_ahead: null
+    expires_after_days: 35
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  shunto_surprise:
+    cluster: wages
+    value: "Rengo first tally base-pay rise minus prior-year result, in percentage points"
+    meetings_ahead: null
+    expires_after_days: 120
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder

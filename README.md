@@ -10,6 +10,7 @@ Design and reasoning: [CLAUDE.md](CLAUDE.md). Data columns: [docs/data_schema.md
 |---|---|---|
 | Daily snapshot | `.github/workflows/snapshot.yml`, `boj/snapshot.py` | 07:00 UTC daily: raw Kalshi and Polymarket prices for every open BoJ meeting market, committed by the Actions bot |
 | Forecast log | `.github/ISSUE_TEMPLATE/forecast.yml`, `.github/workflows/forecast.yml`, `boj/forecast_log.py` | Open a **Forecast** issue; a bot validates it, takes a market snapshot, appends to `data/forecasts.csv`, and replies |
+| Model forecasts | `boj/model_forecast.py`, `boj/market_prior.py`, `boj/update.py` | After each daily snapshot, logs version A (market only) and, once `config/rulebook_v1.yaml` is frozen, version B (market moved by pre-registered signal likelihood ratios). Maths: [docs/update_maths.md](docs/update_maths.md) |
 | Meeting calendar | `config/boj_meetings.yaml` | Copied from the BoJ's official schedule |
 
 ## Logging a forecast
@@ -32,6 +33,7 @@ and data commits are made by GitHub Actions on GitHub's servers.
 pip install -e ".[dev]"
 pytest
 python -m boj.snapshot --trigger manual --out-dir /tmp/snap --print
+python -m boj.model_forecast --snapshot-file data/snapshots/2026/<file>.csv   # print A and B
 ```
 
 RateProbability is **not** used: its terms forbid automated access and redistribution.
