@@ -1,0 +1,53 @@
+name: Log signal
+
+# Runs when someone adds the label "confirmed" to a Leak / Tone / Signal issue.
+# Only people on config/forecasters.yaml count (checked in boj/signal_log.py).
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  log:
+    if: >-
+      github.event.label.name == 'confirmed' &&
+      (startsWith(github.event.issue.title, 'Leak:') ||
+       startsWith(github.event.issue.title, 'Tone:') ||
+       startsWith(github.event.issue.title, 'Signal:'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Append to data/signals.csv
+        id: log
+        run: python -m boj.signal_log --event-path "$GITHUB_EVENT_PATH"
+      - name: Commit
+        if: steps.log.outputs.status == 'logged'
+        run: scripts/commit_data.sh "Log signal from issue #${{ github.event.issue.number }}"
+      - name: Reply on the issue
+        if: steps.log.outputs.status != 'ignored'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.log.outputs.status }}
+          MSG: ${{ steps.log.outputs.message }}
+          ISSUE: repos/${{ github.repository }}/issues/${{ github.event.issue.number }}
+        run: |
+          case "$STATUS" in
+            logged)    body="Logged in data/signals.csv: $MSG. Later edits to this issue are not recorded." ;;
+            duplicate) body="Already in data/signals.csv (same signal and link), so nothing new was written." ;;
+            *)         body="Not logged: $MSG. Fix the issue, remove the confirmed label and add it again." ;;
+          esac
+          gh api "$ISSUE/comments" -f body="$body"
+          if [ "$STATUS" = "logged" ] || [ "$STATUS" = "duplicate" ]; then
+            gh api -X PATCH "$ISSUE" -f state=closed -f state_reason=completed
+          fi
