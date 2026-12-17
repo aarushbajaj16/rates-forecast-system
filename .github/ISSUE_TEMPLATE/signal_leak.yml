@@ -1,0 +1,99 @@
+name: Leak story
+description: A press story citing sources on what the BoJ is leaning towards (Nikkei, Jiji, NHK, Kyodo, Reuters, Bloomberg).
+title: 'Leak: '
+labels:
+- signal
+- leak
+body:
+- type: markdown
+  attributes:
+    value: |-
+      How this gets logged: check every field against the source, then add the label **confirmed**. A bot then adds one row to `data/signals.csv` and closes the issue. To throw an entry away, close it with the label **rejected** instead. Edits after confirming change nothing.
+
+      Log every source story you find, including ones that point to no change or turn out wrong. Store only your own summary of the headline, never the article text.
+- type: input
+  id: published
+  attributes:
+    label: Published (Japan time)
+    description: The time on the story or release itself, in Japan time (JST), as YYYY-MM-DD HH:MM. Not the time you found it.
+    placeholder: 2026-12-15 07:30
+  validations:
+    required: true
+- type: dropdown
+  id: outlet
+  attributes:
+    label: Outlet
+    options:
+    - Nikkei
+    - Jiji
+    - NHK
+    - Kyodo
+    - Reuters
+    - Bloomberg
+    - Other (say which in the headline)
+  validations:
+    required: true
+- type: input
+  id: link
+  attributes:
+    label: Link
+    description: One URL, so the time can be checked.
+  validations:
+    required: true
+- type: input
+  id: headline
+  attributes:
+    label: Headline in your own words
+    placeholder: BoJ leaning towards January hike, sources say
+  validations:
+    required: true
+- type: dropdown
+  id: meeting
+  attributes:
+    label: Meeting it is about
+    options:
+    - 2026-12 (decision 18 Dec 2026)
+    - 2027-01 (decision 22 Jan 2027)
+    - 2027-03 (decision 18 Mar 2027)
+    - 2027-04 (decision 28 Apr 2027)
+    - 2027-06 (decision 11 Jun 2027)
+    - 2027-07 (decision 22 Jul 2027)
+    - 2027-09 (decision 22 Sep 2027)
+    - 2027-10 (decision 29 Oct 2027)
+    - 2027-12 (decision 17 Dec 2027)
+  validations:
+    required: true
+- type: dropdown
+  id: direction
+  attributes:
+    label: Direction
+    description: Logged as +1 for hike, -1 for hold or cut.
+    options:
+    - Leaning to hike
+    - Leaning to hold (no rush)
+    - Leaning to cut
+  validations:
+    required: true
+- type: dropdown
+  id: strength
+  attributes:
+    label: Strength of wording
+    description: Weakest first.
+    options:
+    - considering / debating
+    - likely / leaning
+    - set to / finalising
+    - Other or unclear
+  validations:
+    required: true
+- type: dropdown
+  id: pushback
+  attributes:
+    label: Pushback
+    description: Did the BoJ or government deny or play it down within a day?
+    options:
+    - None seen
+    - Played down
+    - Denied
+  validations:
+    required: true

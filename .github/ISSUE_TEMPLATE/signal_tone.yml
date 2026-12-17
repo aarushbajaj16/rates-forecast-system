@@ -1,0 +1,62 @@
+name: Tone score
+description: Score a BoJ speech, press conference, Diet answer or Summary of Opinions against the previous comparable one.
+title: 'Tone: '
+labels:
+- signal
+- tone
+body:
+- type: markdown
+  attributes:
+    value: |-
+      How this gets logged: check every field against the source, then add the label **confirmed**. A bot then adds one row to `data/signals.csv` and closes the issue. To throw an entry away, close it with the label **rejected** instead. Edits after confirming change nothing.
+
+      Use the scoring guide in `docs/tone_scoring_guide.md` and the fixed Claude prompt in `docs/agents/tone_prompt_v1.md`. Score against the PREVIOUS comparable item (last Ueda press conference, last Summary of Opinions), not in absolute terms.
+- type: input
+  id: published
+  attributes:
+    label: Published (Japan time)
+    description: The time on the story or release itself, in Japan time (JST), as YYYY-MM-DD HH:MM. Not the time you found it.
+    placeholder: 2026-12-15 07:30
+  validations:
+    required: true
+- type: dropdown
+  id: kind
+  attributes:
+    label: What it is
+    options:
+    - 'Ueda: speech, press conference or Diet answer'
+    - Deputy governor speech
+    - Summary of Opinions
+  validations:
+    required: true
+- type: input
+  id: link
+  attributes:
+    label: Link
+    description: One URL, so the time can be checked.
+  validations:
+    required: true
+- type: dropdown
+  id: score
+  attributes:
+    label: Score
+    description: Logged as +1, 0 or -1.
+    options:
+    - More hawkish than last time
+    - No change
+    - More dovish than last time
+  validations:
+    required: true
+- type: input
+  id: reason
+  attributes:
+    label: One-line reason
+    description: The phrase or change that decided it.
+  validations:
+    required: true
+- type: checkboxes
+  id: blind
+  attributes:
+    label: Scored before the market reaction
+    options:
+    - label: I scored this before looking at how yen, OIS or prediction markets moved

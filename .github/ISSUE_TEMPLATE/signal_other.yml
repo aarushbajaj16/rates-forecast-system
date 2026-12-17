@@ -1,0 +1,52 @@
+name: Other signal
+description: 'Any other rulebook signal: a dissent at the last meeting, a CPI surprise, the shunto tally.'
+title: 'Signal: '
+labels:
+- signal
+body:
+- type: markdown
+  attributes:
+    value: |-
+      How this gets logged: check every field against the source, then add the label **confirmed**. A bot then adds one row to `data/signals.csv` and closes the issue. To throw an entry away, close it with the label **rejected** instead. Edits after confirming change nothing.
+
+      The value must be on the scale `config/rulebook_v1.yaml` gives for that signal.
+- type: input
+  id: published
+  attributes:
+    label: Published (Japan time)
+    description: The time on the story or release itself, in Japan time (JST), as YYYY-MM-DD HH:MM. Not the time you found it.
+    placeholder: 2026-12-15 07:30
+  validations:
+    required: true
+- type: dropdown
+  id: signal_id
+  attributes:
+    label: Signal
+    options:
+    - tokyo_core_cpi_surprise (actual minus consensus, y/y core CPI, in percentage points (e.g. 0.2))
+    - national_core_cpi_surprise (actual minus consensus, y/y core CPI, in percentage points)
+    - shunto_surprise (Rengo first tally base-pay rise minus prior-year result, in percentage points)
+    - last_meeting_dissent (+1 one or more board members dissented in favour of a hike at the last meeting; -1 dissent in favour of easing)
+  validations:
+    required: true
+- type: input
+  id: value
+  attributes:
+    label: Value
+    placeholder: '1'
+  validations:
+    required: true
+- type: input
+  id: link
+  attributes:
+    label: Link
+    description: One URL, so the time can be checked.
+  validations:
+    required: true
+- type: input
+  id: note
+  attributes:
+    label: Note
+    description: 'One line: what happened.'
+  validations:
+    required: true

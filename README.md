@@ -11,6 +11,7 @@ Design and reasoning: [CLAUDE.md](CLAUDE.md). Data columns: [docs/data_schema.md
 | Daily snapshot | `.github/workflows/snapshot.yml`, `boj/snapshot.py` | 07:00 UTC daily: raw Kalshi and Polymarket prices for every open BoJ meeting market, committed by the Actions bot |
 | Forecast log | `.github/ISSUE_TEMPLATE/forecast.yml`, `.github/workflows/forecast.yml`, `boj/forecast_log.py` | Open a **Forecast** issue; a bot validates it, takes a market snapshot, appends to `data/forecasts.csv`, and replies |
 | Model forecasts | `boj/model_forecast.py`, `boj/market_prior.py`, `boj/update.py` | After each daily snapshot, logs version A (market only) and, once `config/rulebook_v1.yaml` is frozen, version B (market moved by pre-registered signal likelihood ratios). Maths: [docs/update_maths.md](docs/update_maths.md) |
+| Signal log | `.github/ISSUE_TEMPLATE/signal_*.yml`, `.github/workflows/signal.yml`, `boj/signal_log.py` | Leak stories, tone scores and other signals: open (or let the news agent draft) an issue, add the label `confirmed`, and a bot appends it to `data/signals.csv` |
 | Meeting calendar | `config/boj_meetings.yaml` | Copied from the BoJ's official schedule |
 
 ## Logging a forecast
@@ -21,6 +22,12 @@ Design and reasoning: [CLAUDE.md](CLAUDE.md). Data columns: [docs/data_schema.md
 
 Forecasts must be opened before 00:00 Tokyo time on decision day.
 Only GitHub users listed in `config/forecasters.yaml` are logged.
+
+## Logging a signal
+
+1. The daily news agent ([docs/agents/news_agent_v1.md](docs/agents/news_agent_v1.md)) opens draft issues labelled `draft`. You can also open one: Issues → New issue → **Leak story**, **Tone score** or **Other signal**.
+2. Check every field against the link. For a tone score, follow [docs/tone_scoring_guide.md](docs/tone_scoring_guide.md).
+3. Add the label `confirmed`. The bot adds one row to `data/signals.csv`, replies and closes the issue. To discard a draft, close it with the label `rejected`.
 
 ## Why timestamps are trustworthy
 

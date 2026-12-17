@@ -21,6 +21,7 @@ status: placeholder          # placeholder | frozen
 frozen_on: null              # YYYY-MM-DD when frozen
 changelog:
   - "v1 template (Claude, 2026-12-15): structure only, all effects 0."
+  - "v1 template (Claude, 2026-12-15): added last_meeting cluster with last_meeting_dissent and summary_of_opinions (agreed signal list, 15 Dec). Effects 0."
 
 # ---- Layer 1: turning snapshot prices into the market prior (method choices) ----
 market_prior:
@@ -40,6 +41,7 @@ clusters:
   board_communication: "Ueda, deputy governors and board members signalling the next move. Same board view, one vote."
   inflation_data:    "Inflation prints vs consensus (Tokyo CPI, national core CPI). Generic: pool across central banks."
   wages:             "Shunto results and wage data vs expectations."
+  last_meeting:      "What the board did and wrote at the last meeting (dissents, Summary of Opinions). Same board view, one vote. Added 2026-12-15 as a proposal: Aarush to confirm."
 
 signals:
   # Each signal:
@@ -89,5 +91,19 @@ signals:
     value: "Rengo first tally base-pay rise minus prior-year result, in percentage points"
     meetings_ahead: null
     expires_after_days: 120
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  last_meeting_dissent:
+    cluster: last_meeting
+    value: "+1 one or more board members dissented in favour of a hike at the last meeting; -1 dissent in favour of easing"
+    meetings_ahead: 1
+    expires_after_days: 60
+    log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
+    source: placeholder
+  summary_of_opinions:
+    cluster: last_meeting
+    value: "+1 more hawkish than the previous Summary of Opinions; -1 more dovish; 0 no change"
+    meetings_ahead: 2
+    expires_after_days: 60
     log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER
     source: placeholder
