@@ -61,4 +61,17 @@ One row per observed signal. Append-only. Read by `boj/update.py` for version B.
 | signal_id | a key under `signals:` in the rulebook; anything else is rejected |
 | value | number on the scale the rulebook gives for that signal (e.g. +1 / -1, or a surprise in pp) |
 | source_url | link to the story or release, so the timestamp can be checked |
-| note | one line |
+| note | one line. Rows written from a confirmed issue end with an audit trail: issue number, when it was opened (and how many hours after publication), when it was confirmed and by whom |
+
+### How rows get into data/signals.csv
+
+Never by hand-editing the file. Open an issue from one of three forms (or let the daily
+news agent draft one, see `docs/agents/news_agent_v1.md`), check it, and add the label
+`confirmed`. The "Log signal" workflow (`boj/signal_log.py`) then appends one row and closes
+the issue. A link already logged for the same signal is not logged twice.
+
+| form | title starts | becomes |
+|---|---|---|
+| Leak story | `Leak:` | `press_leak`: +1 leaning to hike, -1 leaning to hold or cut |
+| Tone score | `Tone:` | `ueda_speech`, `deputy_governor_speech` or `summary_of_opinions`: +1 / 0 / -1 against the previous comparable item (guide: `docs/tone_scoring_guide.md`) |
+| Other signal | `Signal:` | any other rulebook signal, value on its own scale |
