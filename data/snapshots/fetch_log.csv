@@ -29,3 +29,5 @@ fetched_at_utc,trigger,venue,status,n_rows,error,snapshot_file
 2026-12-26T13:57:56Z,scheduled,polymarket,ok,15,,2026/2026-12-26T135756Z_scheduled.csv
 2026-12-27T14:14:41Z,scheduled,kalshi,ok,5,,2026/2026-12-27T141441Z_scheduled.csv
 2026-12-27T14:14:41Z,scheduled,polymarket,ok,15,,2026/2026-12-27T141441Z_scheduled.csv
+2026-12-28T17:30:06Z,scheduled,kalshi,ok,5,,2026/2026-12-28T173006Z_scheduled.csv
+2026-12-28T17:30:06Z,scheduled,polymarket,ok,15,,2026/2026-12-28T173006Z_scheduled.csv
