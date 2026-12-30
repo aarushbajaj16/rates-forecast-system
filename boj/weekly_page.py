@@ -121,7 +121,7 @@ def build_page(settlements: list[dict], fixings: list[dict], cfg: dict, views: l
 
     out += ["", "## Rate path by meeting", "", "| Meeting | Market rate after, % | Market move, bp | Futures alone, bp | Your gap, bp |", "|---|---|---|---|---|"]
     for j, m in enumerate(i.meetings):
-        gap = f"{100 * sum(d * scen[k]['path'][m.id] for k, d in moved.items()):+.1f}" if view else "-"
+        gap = f"{round(100 * sum(d * scen[k]['path'][m.id] for k, d in moved.items()), 1) + 0.0:+.1f}" if view else "-"   # + 0.0 turns -0.0 into 0.0
         out.append(f"| {m.decision.day} {m.decision:%b %Y} | {path.rates[j]:.2f} | {path.changes_bp[j]:+.1f} | {alone.changes_bp[j]:+.1f} | {gap} |")
     out += ["", "Each futures contract covers about two meetings. Where the two move columns differ, the timing is a judgement, not market data."]
 
