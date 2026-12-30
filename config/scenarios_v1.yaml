@@ -1,0 +1,46 @@
+# Scenarios v1: four possible futures for the BoJ.  AARUSH'S JUDGEMENT FILE.
+#
+# >>> DRAFT. Claude wrote these on 30 Dec 2026 as a starting point. They are not
+# >>> your view until you edit them and set status: frozen.
+#
+# Each path is the policy rate (%) AFTER each meeting, if that future happens.
+# Maths: docs/scenarios_maths.md.  Code: boj/scenarios.py.
+#
+# Rules (so the track record stays honest):
+# * status: draft  -> weights are worked out and shown, always labelled DRAFT.
+#   status: frozen -> they count. Set frozen_on too.
+# * Never edit a frozen file. Copy it to scenarios_v2.yaml, change that, and add a
+#   changelog line. Changes apply to later days only.
+# * Each path must be clearly different. If two are nearly the same, merge them;
+#   the code refuses paths closer than min_distance_bp.
+# * Ask of each one: what does the BoJ actually DO in this world?
+version: 1
+status: draft            # draft | frozen
+frozen_on: null
+changelog:
+  - "v1 draft (Claude, 2026-12-30): four starting suggestions, written knowing the 18 Dec 2026 decision."
+
+fit:                     # method choices (docs/scenarios_maths.md)
+  futures_bp: 1.0        # how far off, in bp, each futures price may be
+  prediction_markets_bp: 2.0
+  unstable_points: 10    # warn if a 1bp wobble in prices moves a weight by more points than this
+  poor_fit_bp: 3.0       # warn if no mix gets every futures price within this
+  min_distance_bp: 10    # two paths must differ by at least this much on average across meetings
+
+scenarios:
+  central:
+    name: Central
+    reasoning: "Wages and inflation stay near target, and the BoJ keeps its promise to raise rates gradually."
+    path: {"2027-01": 1.50, "2027-03": 1.75, "2027-04": 1.75, "2027-06": 1.75, "2027-07": 2.00, "2027-09": 2.00, "2027-10": 2.00, "2027-12": 2.00}
+  fast:
+    name: Fast
+    reasoning: "A weak yen or higher oil prices keep inflation above 2%, so the BoJ speeds up."
+    path: {"2027-01": 1.50, "2027-03": 1.75, "2027-04": 2.00, "2027-06": 2.00, "2027-07": 2.25, "2027-09": 2.25, "2027-10": 2.50, "2027-12": 2.50}
+  late:
+    name: Late and done
+    reasoning: "The two members who voted to hold in December gain allies when board seats change in July: one more hike, then a stop."
+    path: {"2027-01": 1.50, "2027-03": 1.50, "2027-04": 1.50, "2027-06": 1.75, "2027-07": 1.75, "2027-09": 1.75, "2027-10": 1.75, "2027-12": 1.75}
+  downturn:
+    name: Downturn
+    reasoning: "A global recession or an AI-led market crash hits Japan, and the BoJ cuts."
+    path: {"2027-01": 1.50, "2027-03": 1.50, "2027-04": 1.50, "2027-06": 1.25, "2027-07": 1.25, "2027-09": 1.00, "2027-10": 1.00, "2027-12": 1.00}

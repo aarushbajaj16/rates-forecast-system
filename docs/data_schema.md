@@ -56,6 +56,21 @@ The market's rate path, one row per (settlement date, meeting). Maths: [curve_ma
 | max_price_error_bp | worst mismatch between the path and the futures prices |
 | market_snapshot_file | the prediction-market snapshot used. Taken some hours after the futures settled |
 
+## data/scenario_weights.csv
+
+One row per (settlement date, scenario). Written only when the scenarios file is `frozen`, and only
+for settlement dates on or after `frozen_on`. Maths: [scenarios_maths.md](scenarios_maths.md).
+
+| column | meaning |
+|---|---|
+| settlement_date, computed_at_utc | day of the futures prices, and when this was worked out |
+| scenarios_version, scenario | which scenarios file, and the scenario's key in it |
+| weight | the share of the market price this scenario explains (0 to 1; they sum to 1) |
+| wobble | how much the weight typically moves for 1bp of price noise. Smaller changes are noise |
+| max_price_error_bp | worst mismatch between the mix and a futures price |
+| warnings | poor fit, unstable weights or an overtaken scenario |
+| market_snapshot_file | the prediction-market snapshot used |
+
 ## data/forecasts.csv (long format)
 
 One row per (forecast, meeting, outcome). A one-meeting forecast is 4 rows; a path forecast
