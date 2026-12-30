@@ -18,9 +18,12 @@ kalshi:
   "cut more than 25bps": cut_gt25
   "cut >25bps": cut_gt25
   "cut 25bps": cut25
+  "cut 1-25bps": cut25             # Kalshi renamed its brackets to ranges on 16 Dec 2026. In practice a
+                                   # move this size means 25bp, but a 10bp move would also pay out here.
   "maintain current rate": hold
   "hold": hold
   "hike 25bps": hike25
+  "hike 1-25bps": hike25
   "hike more than 25bps": hike_gt25
   "hike >25bps": hike_gt25
 polymarket:

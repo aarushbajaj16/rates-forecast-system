@@ -25,7 +25,7 @@ from pathlib import Path
 from boj.calendar import forecast_cutoff_utc, load_meetings
 from boj.config import CONFIG_DIR, REPO_ROOT, load_yaml
 from boj.forecast_log import FORECASTS_CSV, append_rows
-from boj.market_prior import market_prior, read_snapshot, snapshot_time
+from boj.market_prior import market_prior, read_snapshot, snapshot_time, unknown_labels
 from boj.update import counted_signals, load_rulebook, load_signals, update_meeting
 
 DEFAULT_RULEBOOK = CONFIG_DIR / "rulebook_v1.yaml"
@@ -94,7 +94,8 @@ def main(argv=None) -> int:
     obs = load_signals(Path(args.signals), rb)
     snap = Path(args.snapshot_file)
     rel = snap.resolve().relative_to(REPO_ROOT).as_posix() if snap.resolve().is_relative_to(REPO_ROOT) else str(snap)
-    out = build(read_snapshot(snap), rb, obs, rel, datetime.now(timezone.utc), outcomes)
+    rows = read_snapshot(snap)
+    out = build(rows, rb, obs, rel, datetime.now(timezone.utc), outcomes)
     _print(out["results"], outcomes)
     if args.log:
         n = append_rows(Path(args.csv), out["A"])
@@ -104,6 +105,10 @@ def main(argv=None) -> int:
         else:
             msg += "; version B not logged (rulebook status is placeholder)"
         print(msg, file=sys.stderr)
+    unknown = unknown_labels(rows)
+    if unknown:   # everything usable is logged first; then fail so that somebody notices
+        print("ERROR: unknown outcome labels, venue skipped: " + "; ".join(unknown), file=sys.stderr)
+        return 2
     return 0
 
 

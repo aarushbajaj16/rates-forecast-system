@@ -18,7 +18,8 @@ version B. Every choice below is a method choice, set in the rulebook YAML
    The YES prices of mutually exclusive outcomes should add up to about 1.
    If a venue's prices for a meeting add up to something outside
    1 +/- sum_tolerance, that venue is skipped for that meeting (a missing or
-   stale leg). Otherwise each price is divided by the total, so the numbers
+   stale leg). A venue with a label we do not recognise is skipped too, because a
+   small missing leg can slip past the sum check. Otherwise each price is divided by the total, so the numbers
    add to exactly 1. This spreads the venue's margin (the "overround")
    proportionally over the outcomes: a simple, standard choice, not the only one.
 
@@ -40,6 +41,7 @@ from datetime import datetime
 from pathlib import Path
 
 from boj.config import load_yaml
+from boj.snapshot import _outcome
 
 CUT_CODES = {"cut25", "cut_gt25", "cut_any"}
 
@@ -75,8 +77,20 @@ def _collapse(outcome: str) -> str:
 
 
 def read_snapshot(path: Path) -> list[dict]:
+    """The rows of one snapshot. The file itself is never edited; a label that was unknown when
+    it was written is looked up again here, so a mapping added later applies to old files too."""
     with Path(path).open() as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        if r["outcome"] == "unmapped":
+            r["outcome"] = _outcome(r["venue"], r.get("outcome_label_raw", ""))
+    return rows
+
+
+def unknown_labels(rows: list[dict]) -> list[str]:
+    """Venue labels we cannot place, on real meetings: 'kalshi 2027-01: Hike 1-25bps'."""
+    return [f"{r['venue']} {r['meeting_id']}: {r.get('outcome_label_raw', '')}" for r in rows
+            if r["outcome"] == "unmapped" and r.get("meeting_id")]
 
 
 def snapshot_time(rows: list[dict]) -> datetime:
@@ -85,11 +99,14 @@ def snapshot_time(rows: list[dict]) -> datetime:
 
 def venue_distribution(rows: list[dict], outcomes: list[str], tol: float) -> tuple[dict | None, str]:
     """Renormalised distribution for one venue and one meeting, or (None, reason)."""
+    unknown = [r.get("outcome_label_raw", "") for r in rows if r["outcome"] == "unmapped"]
+    if unknown:
+        return None, f"unknown outcome label(s) {unknown}: add them to config/outcomes.yaml"
     raw = {o: 0.0 for o in outcomes}
     for r in rows:
         code = _collapse(r["outcome"])
         if code not in raw:
-            continue  # 'unmapped' rows are ignored, never guessed
+            continue
         p = row_price(r)
         if p is not None:
             raw[code] += p

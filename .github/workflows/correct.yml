@@ -1,0 +1,31 @@
+name: Correct version A rows
+
+# Run by hand, after a fix to how snapshots are read. Appends corrected rows as
+# the Actions bot, so GitHub's own clock shows when the correction was made.
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "What was wrong (one line, goes in the log)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m boj.correct --reason "$REASON" --log
+        env:
+          REASON: ${{ inputs.reason }}
+      - run: scripts/commit_data.sh "Correct version A rows"
