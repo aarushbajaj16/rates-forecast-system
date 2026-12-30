@@ -1,0 +1,50 @@
+name: Log automatic grade
+
+# Runs when the news agent opens a "Tone grade:" or "Votes:" issue with the label
+# "claude-graded". No person approves it, so boj/grading.py downloads both BoJ
+# documents again and refuses the grade unless every quote is really in them.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  log:
+    if: github.event.label.name == 'claude-graded'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Check quotes and append to data/signals.csv
+        id: log
+        run: python -m boj.grading log --event-path "$GITHUB_EVENT_PATH"
+      - name: Commit
+        if: steps.log.outputs.status == 'logged'
+        run: scripts/commit_data.sh "Log automatic grade from issue #${{ github.event.issue.number }}"
+      - name: Reply on the issue
+        if: steps.log.outputs.status != 'ignored'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.log.outputs.status }}
+          MSG: ${{ steps.log.outputs.message }}
+          ISSUE: repos/${{ github.repository }}/issues/${{ github.event.issue.number }}
+        run: |
+          case "$STATUS" in
+            logged)    body="Quotes checked against the BoJ documents and logged in data/signals.csv: $MSG. Later edits to this issue are not recorded." ;;
+            duplicate) body="This document already has a grade, so nothing new was written." ;;
+            *)         body="Not logged: $MSG" ;;
+          esac
+          gh api "$ISSUE/comments" -f body="$body"
+          if [ "$STATUS" = "logged" ] || [ "$STATUS" = "duplicate" ]; then
+            gh api -X PATCH "$ISSUE" -f state=closed -f state_reason=completed
+          fi

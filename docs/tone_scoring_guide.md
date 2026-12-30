@@ -1,46 +1,21 @@
-# Tone scoring guide (v1)
+# Spot-checking a tone grade
 
-You score each BoJ communication **relative to the previous comparable one**: this
-Ueda press conference against the last Ueda press conference, this Summary of Opinions
-against the last one. You do not need an absolute sense of what "hawkish" means. You
-only need to spot what changed.
+Claude now grades tone ([how it works](tone_grading.md)). You check one grade a week. It takes a few minutes and
+needs no economics:
 
-* **Hawkish** = leaning towards raising rates sooner or further.
-* **Dovish** = leaning against raising rates, or towards waiting longer.
+1. Open the issue linked in the weekly summary.
+2. For each topic marked more hawkish or more dovish, read the two quotes side by side. The bot has already
+   checked that the quotes are real.
+3. Ask one question: **do these words support that mark?** "Hawkish" means leaning towards raising rates.
+4. If yes, do nothing. If no, open a **Tone score** issue with the same link and your own score, then add the
+   label `confirmed`. Your score replaces Claude's from then on, and both stay on record.
 
-The score goes into `data/signals.csv` as +1 (more hawkish), 0 (no change) or -1 (more dovish).
-**"No change" is the normal answer.** Most items repeat the last one. Only move off 0
-when you can point to a specific phrase.
+Judge from the words only, not from what the yen did or how the meeting turned out.
 
-## Procedure
-
-1. Open the new item and the previous comparable one (the BoJ site lists both).
-2. Before looking at any market move, paste both into a Claude chat with the fixed prompt in
-   `docs/agents/tone_prompt_v1.md`. Read Claude's comparison and check each quoted phrase is
-   really in the text.
-3. Decide the score yourself. Claude's suggestion is a reading aid, not the score.
-4. Fill in the issue ("Tone: ..."), with the phrase that decided it as the reason, then add
-   the label `confirmed`.
-
-## What to compare (five things)
-
-| Dimension | More hawkish looks like | More dovish looks like |
+| Topic | More hawkish looks like | More dovish looks like |
 |---|---|---|
-| Guidance on the rate path | Firmer commitment to keep raising if the outlook holds; mention of a specific meeting or "the next opportunity" | Adds conditions, "no preset schedule", "take time to judge" |
-| Underlying inflation | Closer to or at 2%, more confident it is sustained | Still below 2%, more doubt it will last |
-| Wages | Strong wage momentum, confidence in the next shunto | Wage gains uncertain or concentrated in big firms only |
-| Risks | Upside risks to prices emphasised; worry about falling behind | Overseas, trade or market risks emphasised; "watch carefully" |
-| Yen | Concern that a weak yen is pushing up prices | Yen moves described as not a policy target, or effects fading |
-
-These are illustrations of the kind of wording to look for, not a fixed word list. If one
-dimension moves hawkish and another dovish, score the one the speaker spent more time on, or
-score 0 if it is genuinely balanced.
-
-## Rules that keep the track record clean
-
-* Score before you look at how the yen, OIS or prediction markets moved. Tick the box on the
-  form only if this is true. Unticked scores are still logged, with a note.
-* Use the same fixed prompt every time. If you want to change it, make `tone_prompt_v2.md` and
-  note the date: scores before and after are then not quite comparable.
-* Use the Japanese original's publication time (English versions come out later).
-* Don't re-score old items after you know the outcome. That is hindsight.
+| Rate path | Firmer commitment to keep raising | More conditions, "take time to judge" |
+| Inflation | Closer to a lasting 2% | More doubt it will last |
+| Wages | Confident that pay rises continue | Pay rises uncertain, or only at big firms |
+| Risks | Worry about prices rising too fast | Worry about growth, trade or markets |
+| Yen | Weak yen is pushing prices up | Yen effects fading |

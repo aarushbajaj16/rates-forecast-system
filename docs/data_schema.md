@@ -61,14 +61,22 @@ One row per observed signal. Append-only. Read by `boj/update.py` for version B.
 | signal_id | a key under `signals:` in the rulebook; anything else is rejected |
 | value | number on the scale the rulebook gives for that signal (e.g. +1 / -1, or a surprise in pp) |
 | source_url | link to the story or release, so the timestamp can be checked |
-| note | one line. Rows written from a confirmed issue end with an audit trail: issue number, when it was opened (and how many hours after publication), when it was confirmed and by whom |
+| note | one line. Rows written from a confirmed issue end with an audit trail: issue number, when it was opened (and how many hours after publication), when it was confirmed and by whom. Automatic grades start with `LATE` if graded more than 48 hours after publication |
+| graded_by | `human:<login>` (a person confirmed it), `claude:<model id>` (automatic tone grade, not approved by anyone) or `rule:votes, read by <model id>` |
+| method | `issue form`, or the versions of the grading prompt and rules |
+| logged_at_utc | when the bot wrote the row |
 
 ### How rows get into data/signals.csv
 
 Never by hand-editing the file. Open an issue from one of three forms (or let the daily
 news agent draft one, see `docs/agents/news_agent_v1.md`), check it, and add the label
 `confirmed`. The "Log signal" workflow (`boj/signal_log.py`) then appends one row and closes
-the issue. A link already logged for the same signal is not logged twice.
+the issue. A link already logged for the same signal is not logged twice, except that a
+person's score is added after an automatic one and is then the row used.
+
+Tone grades and board votes skip the approval step: the news agent opens the issue with the label `claude-graded`, and
+`boj/grading.py` logs it only if every quote is found in the BoJ documents. See [tone_grading.md](tone_grading.md).
+The full grade is saved in `data/grades/issue-<n>.json`.
 
 | form | title starts | becomes |
 |---|---|---|
