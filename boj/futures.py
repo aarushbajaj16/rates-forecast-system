@@ -20,13 +20,14 @@ import csv
 import io
 import re
 import sys
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import openpyxl
 import requests
 
-from boj.calendar import load_meetings
+from boj.calendar import Meeting, load_meetings
 from boj.config import REPO_ROOT, load_yaml
 from boj.curve import ImpliedPath, check_decisions_entered, contract_period, expected_move_bp, implied_path
 from boj.market_prior import market_prior, read_snapshot
@@ -145,8 +146,19 @@ def latest_snapshot(root: Path = DATA / "snapshots") -> Path | None:
     return files[-1] if files else None
 
 
-def build_path(settlements: list[dict], fixing_rows: list[dict], snapshot: Path | None) -> tuple[date, ImpliedPath, ImpliedPath]:
-    """(settlement date, path split with prediction markets, path split by smoothness alone)."""
+@dataclass
+class MarketInputs:
+    """Everything known on one settlement date, ready for curve.py and scenarios.py."""
+    as_of: date
+    prices: dict[str, float]            # contract month -> settlement price
+    fixings: dict[date, float]
+    meetings: list[Meeting]             # still to come, in order
+    rates: list[dict]                   # policy rate history
+    cfg: dict                           # config/path_v1.yaml
+    pm_bp: dict[str, float]             # meeting -> expected move from prediction markets
+
+
+def market_inputs(settlements: list[dict], fixing_rows: list[dict], snapshot: Path | None) -> MarketInputs:
     day = max(r["settlement_date"] for r in settlements)
     prices = {r["contract_month"]: float(r["settlement_price"]) for r in settlements if r["settlement_date"] == day}
     as_of = date.fromisoformat(day)
@@ -159,8 +171,14 @@ def build_path(settlements: list[dict], fixing_rows: list[dict], snapshot: Path 
     if snapshot:
         priors = market_prior(read_snapshot(snapshot), load_yaml("rulebook_v1.yaml")["market_prior"])
         pm = {i: expected_move_bp(p.probs, cfg["outcome_bp"]) for i, p in priors.items()}
-    return (as_of, implied_path(prices, meetings, fixings, rates, cfg, pm),
-            implied_path(prices, meetings, fixings, rates, cfg, {}))
+    return MarketInputs(as_of, prices, fixings, meetings, rates, cfg, pm)
+
+
+def build_path(settlements: list[dict], fixing_rows: list[dict], snapshot: Path | None) -> tuple[date, ImpliedPath, ImpliedPath]:
+    """(settlement date, path split with prediction markets, path split by smoothness alone)."""
+    i = market_inputs(settlements, fixing_rows, snapshot)
+    return (i.as_of, implied_path(i.prices, i.meetings, i.fixings, i.rates, i.cfg, i.pm_bp),
+            implied_path(i.prices, i.meetings, i.fixings, i.rates, i.cfg, {}))
 
 
 def path_rows(as_of: date, main: ImpliedPath, smooth: ImpliedPath, snapshot: str, now: str) -> list[dict]:
