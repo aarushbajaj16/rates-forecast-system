@@ -220,3 +220,83 @@ def test_frozen_rulebook_logs_b(tmp_path):
     model_main(["--snapshot-file", str(snap), "--rulebook", str(rb_file),
                 "--signals", str(tmp_path / "none.csv"), "--csv", str(forecasts), "--log"])
     assert {r["version"] for r in csv.DictReader(forecasts.open())} == {"A", "B"}
+
+
+# ---------- unknown venue labels, and correcting what they broke ----------
+
+def _kalshi_row(label, outcome, bid, ask):
+    return {"fetched_at_utc": "2026-12-29T15:37:39Z", "venue": "kalshi", "meeting_id": "2027-01",
+            "meeting_decision_date": "2027-01-22", "calendar_match": "True", "outcome_label_raw": label,
+            "outcome": outcome, "yes_bid": bid, "yes_ask": ask, "last_price": "", "quoted_price": ""}
+
+
+JAN_29_DEC = [_kalshi_row("Maintain current rate", "hold", 0.94, 0.97),
+              _kalshi_row("Hike more than 25bps", "hike_gt25", 0.0, 0.01),
+              _kalshi_row("Hike 1-25bps", "unmapped", 0.01, 0.06),
+              _kalshi_row("Cut more than 25bps", "cut_gt25", 0.0, 0.01),
+              _kalshi_row("Cut 1-25bps", "unmapped", 0.0, 0.02)]
+
+
+def _write_snapshot(path, rows):
+    import csv
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    return path
+
+
+def test_venue_with_an_unknown_label_is_skipped_even_if_the_rest_sums_to_about_one():
+    # The live error of 16-29 Dec 2026: the unknown leg was small, so the sum check passed
+    # and P(hike25) was silently set to 0 for Kalshi.
+    rows = [dict(r, outcome_label_raw="Brand new bracket") if r["outcome"] == "unmapped" else r for r in JAN_29_DEC]
+    settings = {"venues": ["kalshi"], "combine": "mean", "sum_tolerance": 0.10, "prob_floor": 0.0}
+    assert market_prior(rows, settings) == {}
+
+
+def test_reading_an_old_snapshot_maps_labels_learned_since(tmp_path):
+    from boj.market_prior import read_snapshot
+    rows = read_snapshot(_write_snapshot(tmp_path / "s.csv", JAN_29_DEC))
+    assert [r["outcome"] for r in rows] == ["hold", "hike_gt25", "hike25", "cut_gt25", "cut25"]
+
+
+def test_model_run_fails_loudly_on_an_unknown_label_but_still_logs(tmp_path):
+    rows = JAN_29_DEC + [dict(r, venue="polymarket", outcome_label_raw="?", outcome=o, yes_bid=p, yes_ask=p)
+                         for r, o, p in zip(JAN_29_DEC, ["hold", "hike25", "hike_gt25", "cut25"], [0.95, 0.03, 0.01, 0.01])]
+    rows[2] = dict(rows[2], outcome_label_raw="Brand new bracket")
+    snap, out = _write_snapshot(tmp_path / "s.csv", rows), tmp_path / "f.csv"
+    assert model_main(["--snapshot-file", str(snap), "--csv", str(out), "--signals", str(tmp_path / "none.csv"), "--log"]) == 2
+    assert "polymarket" in out.read_text() and "kalshi" not in out.read_text()
+
+
+def _logged(prob, fid="A-2026-12-29T153739Z", meeting="2027-01"):
+    others = {"hold": 1 - prob, "cut_any": 0.0, "hike_gt25": 0.0}
+    return [{"forecast_id": fid, "version": "A", "meeting_id": meeting, "outcome": o, "prob": str(p),
+             "market_snapshot_file": "s.csv"} for o, p in {"hike25": prob, **others}.items()]
+
+
+def test_correction_adds_new_rows_only_for_the_meeting_that_was_wrong(tmp_path):
+    from datetime import datetime, timezone
+    from boj.correct import correction_rows
+    _write_snapshot(tmp_path / "s.csv", JAN_29_DEC)
+    now = datetime(2026, 12, 30, 2, 0, tzinfo=timezone.utc)
+    settings = {"venues": ["kalshi"], "combine": "mean", "sum_tolerance": 0.10, "prob_floor": 0.0}
+    rows = correction_rows(_logged(0.0) + _logged(0.7, meeting="2027-03"), settings, "label fix", now, root=tmp_path)
+    assert {r["forecast_id"] for r in rows} == {"A-2026-12-29T153739Z-c1"}
+    assert {r["meeting_id"] for r in rows} == {"2027-01"}
+    assert next(r["prob"] for r in rows if r["outcome"] == "hike25") == pytest.approx(0.035 / 1.01, abs=1e-6)
+    assert rows[0]["created_at_utc"] == "2026-12-29T15:37:39Z"      # the market it describes
+    assert rows[0]["logged_at_utc"] == "2026-12-30T02:00:00Z"       # when it was really written
+    assert "label fix" in rows[0]["reason"] and "reconstruct" in rows[0]["reason"]
+
+
+def test_correcting_twice_adds_nothing(tmp_path):
+    from datetime import datetime, timezone
+    from boj.correct import correction_rows
+    _write_snapshot(tmp_path / "s.csv", JAN_29_DEC)
+    now = datetime(2026, 12, 30, 2, 0, tzinfo=timezone.utc)
+    settings = {"venues": ["kalshi"], "combine": "mean", "sum_tolerance": 0.10, "prob_floor": 0.0}
+    logged = _logged(0.0)
+    first = correction_rows(logged, settings, "label fix", now, root=tmp_path)
+    assert first and correction_rows(logged + first, settings, "label fix", now, root=tmp_path) == []

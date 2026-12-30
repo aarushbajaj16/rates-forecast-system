@@ -51,6 +51,17 @@ later is simply more rows with the same `forecast_id`. No migration needed.
 | market_snapshot_file | the snapshot taken when this forecast was logged |
 | issue_url | link to the issue |
 
+### Corrected version A rows
+
+If our own code misread a snapshot, `boj/correct.py` recomputes the forecast from the saved raw
+prices and appends it as `A-<snapshot time>-c1` (`-c2` for a second correction, and so on). The
+original rows stay. `created_at_utc` is still the snapshot time, because that is the market being
+described, but `logged_at_utc` shows when the correction was written. Only meetings whose numbers
+changed get new rows. Scoring must use the latest correction, and say how many rows were corrected.
+
+First use: from 16 to 29 Dec 2026 Kalshi's renamed "Hike 1-25bps" label was not recognised, so
+Kalshi's chance of a January 2027 hike was read as 0 and version A's was too low.
+
 ## data/signals.csv
 
 One row per observed signal. Append-only. Read by `boj/update.py` for version B.

@@ -94,3 +94,10 @@ def test_polymarket_separate_cut_brackets_are_mapped():
     assert _outcome("polymarket", "25 bps decrease") == "cut25"
     assert _outcome("polymarket", "50+ bps decrease") == "cut_gt25"
     assert _outcome("polymarket", "No Change") == "hold"
+
+
+def test_kalshi_range_labels_are_mapped():
+    # Seen live from 16 Dec 2026: Kalshi renamed its 25bp brackets to ranges.
+    from boj.snapshot import _outcome
+    assert _outcome("kalshi", "Hike 1-25bps") == "hike25"
+    assert _outcome("kalshi", "Cut 1-25bps") == "cut25"
