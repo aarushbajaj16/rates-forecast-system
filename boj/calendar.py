@@ -24,11 +24,12 @@ class Meeting:
     id: str
     start: date
     decision: date
+    effective: date | None = None      # first day a new rate applies; filled in from 2027 on
 
 
 def load_meetings() -> dict[str, Meeting]:
     cfg = load_yaml("boj_meetings.yaml")
-    return {m["id"]: Meeting(m["id"], m["start"], m["decision"]) for m in cfg["meetings"]}
+    return {m["id"]: Meeting(m["id"], m["start"], m["decision"], m.get("effective")) for m in cfg["meetings"]}
 
 
 def meeting_for_kalshi_event(event_ticker: str, meetings: dict[str, Meeting]) -> Meeting | None:

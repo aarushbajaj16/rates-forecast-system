@@ -1,0 +1,9 @@
+# The BoJ's policy rate (guideline for the uncollateralized overnight call rate), %.
+# Facts, not judgement. AFTER EVERY MEETING: move checked_through_meeting on, and add a
+# line under rates if the rate changed. Until then the daily path stops with an error
+# instead of pricing from the old rate. Prices are still saved meanwhile.
+#
+# effective = first day the new rate applies (from the BoJ's statement), not the decision day.
+checked_through_meeting: "2026-12"
+rates:
+  - {effective: 2026-12-21, rate: 1.50, source: https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf}
