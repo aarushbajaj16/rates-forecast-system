@@ -46,8 +46,9 @@ unanimous one, so that an old dissent does not linger in the log:
 
 List only dissents on the **policy rate**, not on bond buying or on the wording of the
 outlook. `wanted_rate` is the rate that member voted for; someone who voted against a rise
-wanted the old rate. If the statement does not say what a dissenter wanted, do not guess:
-stop and report it as a failure (step 4). Render it the same way, and open an issue titled
+wanted the old rate. If they voted to keep the rate unchanged, take
+the old rate from the previous meeting's statement. If it isn't clear what a dissenter wanted, do
+not guess: stop and report it as a failure (step 4). Render it the same way, and open an issue titled
 `Votes: <meeting_id>` with the labels `signal`, `claude-graded`.
 
 ## 3. Leak stories

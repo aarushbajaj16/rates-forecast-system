@@ -38,7 +38,7 @@ def mark(m="same", new="", old=""):
 
 TONE = {
     "type": "tone", "document": "ueda_speech", "published_jst": "2026-12-24 13:06", "link": NEW,
-    "previous": {"link": OLD, "published_jst": "2026-11-20 10:00"},
+    "previous": {"link": OLD, "published_on": "2026-11-20"},
     "marks": {
         "rate_path": mark("more hawkish", "raise the policy rate without delay", "take time to judge"),
         "inflation": mark("not discussed"), "risks": mark("not discussed"), "yen": mark("not discussed"),
@@ -147,8 +147,9 @@ def bad_marks(**kw):
     (edit(TONE, saw_market_reaction=True), "market reaction"),
     (edit(TONE, prompt="my_own_prompt"), "prompt"),
     (edit(TONE, document="blog"), "document"),
-    (edit(TONE, previous={"link": OLD, "published_jst": "2026-12-25 10:00"}), "before"),
-    (edit(TONE, previous={"link": NEW, "published_jst": "2026-11-20 10:00"}), "itself"),
+    (edit(TONE, previous={"link": OLD, "published_on": "2026-12-25"}), "before"),
+    (edit(TONE, previous={"link": NEW, "published_on": "2026-11-20"}), "itself"),
+    (edit(TONE, previous={"link": OLD, "published_on": "last month"}), "YYYY-MM-DD"),
     (edit(TONE, published_jst="2026-12-30 10:00"), "after"),
     (edit(TONE, graded_by="aarush"), "graded_by"),
     (edit(VOTES, quote="by a unanimous vote"), "not found"),
@@ -233,3 +234,20 @@ def test_committed_csv_header_matches_the_schema():
 def test_prompt_file_named_in_the_rules_exists_and_lists_the_topics():
     text = (ROOT / f"docs/agents/{RULES['tone']['prompt']}.md").read_text()
     assert all(t in text for t in RULES["tone"]["topics"])
+
+
+# ---- speech pages on the BoJ site are only a cover: the text is in a linked PDF ----
+
+def test_full_text_pdf_link_is_found():
+    page = '<a href="/en/a/other.pdf">Chart</a><a href="data/ko1.pdf">Full Text <b>[PDF 339KB]</b></a>'
+    assert documents.full_text_link(page, "https://www.boj.or.jp/en/x/ko1.htm") == "https://www.boj.or.jp/en/x/data/ko1.pdf"
+    assert documents.full_text_link('<a href="a.pdf">Chart</a>', "https://www.boj.or.jp/en/x/ko1.htm") is None
+
+
+def test_speech_page_is_read_from_its_pdf(monkeypatch):
+    page = b'<p>' + b'menu ' * 100 + b'</p><a href="data/ko1.pdf">Full Text [PDF]</a>'
+    pages = {"https://www.boj.or.jp/en/ko1.htm": page, "https://www.boj.or.jp/en/data/ko1.pdf": b"%PDF-fake"}
+    monkeypatch.setattr(documents, "_download", lambda u: (pages[u], "text/html", ""))
+    monkeypatch.setattr(documents, "pdf_to_text", lambda d: "The whole speech. " * 30)
+    text = documents.fetch_text("https://www.boj.or.jp/en/ko1.htm")
+    assert "The whole speech" in text and "menu" not in text

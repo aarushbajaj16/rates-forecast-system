@@ -60,6 +60,33 @@ def html_to_text(html: str) -> str:
     return "\n".join(p.parts)
 
 
+class _FullTextLink(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.href, self.words, self.found = None, "", None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.href, self.words = dict(attrs).get("href") or "", ""
+
+    def handle_data(self, data):
+        self.words += data
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.href is not None:
+            is_pdf = self.href.lower().endswith(".pdf")
+            if is_pdf and self.found is None and ("full text" in self.words.lower() or "全文" in self.words):
+                self.found = self.href
+            self.href = None
+
+
+def full_text_link(html: str, page_url: str) -> str | None:
+    """BoJ speech pages are often only a cover with a "Full Text [PDF]" link."""
+    p = _FullTextLink()
+    p.feed(html)
+    return urljoin(page_url, p.found) if p.found else None
+
+
 def pdf_to_text(data: bytes) -> str:
     from pypdf import PdfReader
     try:
@@ -90,13 +117,14 @@ def _download(url: str) -> tuple[bytes, str, str]:
 def fetch_text(url: str) -> str:
     try:
         data, kind, encoding = _download(url)
+        if data[:5] != b"%PDF-":
+            html = data.decode(encoding if "charset" in kind.lower() else "utf-8", errors="replace")
+            pdf = full_text_link(html, url)
+            if pdf:
+                data, _, _ = _download(pdf)
     except requests.RequestException as e:
         raise DocumentError(f"could not fetch {url}: {type(e).__name__}") from e
-    if data[:5] == b"%PDF-":
-        text = pdf_to_text(data)
-    else:
-        declared = encoding if "charset" in kind.lower() else "utf-8"
-        text = html_to_text(data.decode(declared, errors="replace"))
+    text = pdf_to_text(data) if data[:5] == b"%PDF-" else html_to_text(html)
     if len(text) < 200:
         raise DocumentError(f"found almost no text in {url}")
     return text

@@ -47,7 +47,7 @@ from boj.calendar import load_meetings
 from boj.config import REPO_ROOT, load_yaml
 from boj.documents import DocumentError, check_url, contains_quote, normalise
 from boj.forecast_log import _output, _ts
-from boj.signal_log import (SIGNALS_CSV, SignalRejected, append_row, check_confirmer, one_line,
+from boj.signal_log import (JST, SIGNALS_CSV, SignalRejected, append_row, check_confirmer, one_line,
                             parse_published)
 
 RULES_FILE = "signal_rules_v1.yaml"
@@ -119,7 +119,9 @@ def _check_tone(g: dict, rules: dict, published: datetime, fetch) -> dict[str, s
     _need(g.get("saw_market_reaction") is False, "the grader saw the market reaction, so this grade cannot count")
     prev = g.get("previous") or {}
     _need(prev.get("link") != g["link"], "a document cannot be compared with itself")
-    _need(parse_published(prev.get("published_jst", "")) < published, "previous document must be from before the new one")
+    on = str(prev.get("published_on", ""))
+    _need(re.fullmatch(r"\d{4}-\d{2}-\d{2}", on), "previous.published_on must be a YYYY-MM-DD date")
+    _need(on < published.astimezone(JST).date().isoformat(), "previous document must be from before the new one")
     marks = g.get("marks")
     topics = rules["tone"]["topics"]
     _need(isinstance(marks, dict) and set(marks) == set(topics), f"marks must cover exactly these topics: {topics}")
@@ -188,7 +190,7 @@ def render(g: dict, rules: dict) -> str:
     if g["type"] == "tone":
         lines = [f"**{WORDS[score]}** than the previous comparable document (score {score:+d}).", "",
                  f"New: {g['link']} ({g['published_jst']} Japan time)  ",
-                 f"Previous: {g['previous']['link']} ({g['previous']['published_jst']} Japan time)", "",
+                 f"Previous: {g['previous']['link']} ({g['previous']['published_on']})", "",
                  "| Topic | Mark | New wording | Previous wording | Why |", "|---|---|---|---|---|"]
         if score == 0:
             lines[0] = "**No change** overall from the previous comparable document (score 0)."

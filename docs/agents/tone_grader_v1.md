@@ -51,11 +51,13 @@ For each topic choose one mark:
 * `same`: no clear change in wording. **This is the default.** If you hesitate, choose it.
 * `more hawkish` or `more dovish`: only if you can point to specific words that changed.
   A decision already taken, such as last week's rate rise, is not by itself a change in tone.
-* `not discussed`: one of the documents doesn't cover the topic.
+* `not discussed`: the new document doesn't cover the topic. Silence is not a change in tone,
+  because speeches have different subjects. If the new document raises a topic that the previous
+  one left out, that is a change: mark it by what the new words say.
 
 Quote the deciding words exactly from each document, one unbroken piece each, under 400
-characters. Never join pieces with "...". If wording was added or dropped, leave the other
-quote empty. Give one plain sentence of reasoning for a reader who is new to economics.
+characters. Never join pieces with "...". If the previous document said nothing
+on the topic, leave its quote empty. Give one plain sentence of reasoning for a reader who is new to economics.
 
 Do not give an overall score. Code works it out from the marks.
 
@@ -69,7 +71,7 @@ A JSON file:
  "document": "ueda_speech",
  "published_jst": "2026-12-24 13:06",
  "link": "https://www.boj.or.jp/...",
- "previous": {"link": "https://www.boj.or.jp/...", "published_jst": "2026-11-20 10:00"},
+ "previous": {"link": "https://www.boj.or.jp/...", "published_on": "2026-11-20"},
  "marks": {
   "rate_path": {"mark": "same", "new_quote": "...", "previous_quote": "...", "why": "..."},
   "inflation": {"mark": "same", "new_quote": "...", "previous_quote": "...", "why": "..."},
