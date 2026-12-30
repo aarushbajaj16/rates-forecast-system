@@ -58,7 +58,7 @@ moves by adding squares, as for independent errors. That is the `wobble`. On 29 
 | | Central | Fast | Late and done | Downturn |
 |---|---|---|---|---|
 | Futures only | 33% ± 17 | 33% ± 11 | 22% ± 6 | 12% ± 5 |
-| With Kalshi and Polymarket | 42% ± 5 | 28% ± 3 | 18% ± 5 | 11% ± 2 |
+| With Kalshi and Polymarket | 41% ± 5 | 29% ± 3 | 19% ± 5 | 11% ± 2 |
 
 Central is wobbly on futures alone because it is close to a blend of Fast and Late: swapping one for the
 other barely changes prices. This is why near-identical scenarios are refused.
