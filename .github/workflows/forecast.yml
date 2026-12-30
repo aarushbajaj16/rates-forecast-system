@@ -8,14 +8,13 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: data-writes
-  cancel-in-progress: false
-
 jobs:
   log:
     if: contains(github.event.issue.labels.*.name, 'forecast') || startsWith(github.event.issue.title, 'Forecast')
     runs-on: ubuntu-latest
+    concurrency:
+      group: data-writes
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -36,7 +35,8 @@ jobs:
         run: python -m boj.forecast_log --event-path "$GITHUB_EVENT_PATH" --snapshot-file "${{ steps.snap.outputs.snapshot_file }}"
       - name: Commit
         if: steps.check.outputs.status == 'valid'
-        run: scripts/commit_data.sh "Log forecast from issue #${{ github.event.issue.number }}"
+        run: |
+          scripts/commit_data.sh "Log forecast from issue #${{ github.event.issue.number }}"
       - name: Reply on the issue
         if: steps.check.outputs.status == 'valid' || steps.check.outputs.status == 'rejected'
         env:
