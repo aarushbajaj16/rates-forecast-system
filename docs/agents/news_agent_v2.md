@@ -58,6 +58,12 @@ labels `signal`, `leak`, `draft`. Aarush still confirms these, because the story
 behind a paywall and the direction can be unclear. Start each body with: `Drafted by the news
 agent (v2). Check every field, then add the label confirmed, or close with the label rejected.`
 
+## Opening graded issues
+
+Open **one at a time**, and wait for the bot's reply on it (usually under a minute) before opening the
+next: GitHub drops waiting runs when several queue up. If there is no reply after five minutes, treat it as
+a failure (step 4).
+
 ## Before opening any issue
 
 Skip it if an open or closed issue already covers the same link **in the new format**:
