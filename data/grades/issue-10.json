@@ -1,0 +1,56 @@
+{
+ "issue": 10,
+ "score": 1,
+ "late": true,
+ "logged_at_utc": "2026-12-30T00:54:20Z",
+ "grade": {
+  "type": "tone",
+  "document": "summary_of_opinions",
+  "published_jst": "2026-12-28 08:50",
+  "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+  "previous": {
+   "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
+   "published_on": "2026-11-10"
+  },
+  "marks": {
+   "rate_path": {
+    "mark": "more dovish",
+    "new_quote": "make decisions at each meeting without any preconceptions regarding the timing and pace of raising the policy interest rate",
+    "previous_quote": "the Bank needs to step up the pace of bringing the policy interest rate to the neutral interest rate",
+    "why": "Calls in October to speed up are gone, replaced by deciding meeting by meeting."
+   },
+   "inflation": {
+    "mark": "same",
+    "new_quote": "underlying CPI inflation has been at a level that is generally consistent with the price stability target of 2 percent",
+    "previous_quote": "underlying CPI inflation is at a level that is generally consistent with the price stability target of 2 percent",
+    "why": "The assessment uses the same words."
+   },
+   "wages": {
+    "mark": "more hawkish",
+    "new_quote": "symbolize the establishment among both management and labor of the norm that wages rise",
+    "previous_quote": "There is at least sufficient possibility that wage growth consistent with the price stability target of 2 percent will continue",
+    "why": "Rising pay has gone from a possibility to an established norm."
+   },
+   "risks": {
+    "mark": "same",
+    "new_quote": "attention is warranted on various upside risks to prices",
+    "previous_quote": "there is a risk of underlying CPI inflation rising to a level above the price stability target of 2 percent",
+    "why": "Both warn of inflation going too high, and both also list risks to growth."
+   },
+   "yen": {
+    "mark": "more hawkish",
+    "new_quote": "there are concerns over a further upward deviation in prices, as the impact of foreign exchange rates on prices is increasing",
+    "previous_quote": "",
+    "why": "October's opinions did not mention the yen; now it is a reason to raise rates."
+   }
+  },
+  "graded_by": "claude-opus-5-6",
+  "prompt": "tone_grader_v1",
+  "saw_market_reaction": false
+ },
+ "text_sha256": {
+  "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf": "69f90e4576d610f6e0f0725eaacaa97999557833156204264b854398deb83560",
+  "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf": "47d0ec49a79d006aa7a7589566acb1ea5ad711caff85ee61c156c7a943e35400"
+ },
+ "credit": "Quotes: Bank of Japan"
+}
