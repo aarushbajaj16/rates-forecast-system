@@ -1,0 +1,47 @@
+name: Log view
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  log:
+    if: startsWith(github.event.issue.title, 'View:')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: data-writes
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main      # the latest data, even if another run saved some while this one waited
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Log the view
+        id: log
+        run: python -m boj.view_log --event-path "$GITHUB_EVENT_PATH"
+      - name: Update the weekly page and keep a dated copy
+        if: steps.log.outputs.status == 'logged'
+        run: python -m boj.weekly_page --copy "issue-${{ github.event.issue.number }}"
+      - name: Commit
+        if: steps.log.outputs.status == 'logged'
+        run: scripts/commit_data.sh "Log view from issue ${{ github.event.issue.number }}"
+      - name: Reply on the issue
+        if: steps.log.outputs.status == 'logged' || steps.log.outputs.status == 'rejected'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOG_STATUS: ${{ steps.log.outputs.status }}
+          LOG_MSG: ${{ steps.log.outputs.message }}
+        run: |
+          if [ "$LOG_STATUS" = "rejected" ]; then
+            body="Not logged: $LOG_MSG. Open a new View issue to try again."
+          else
+            body="Logged in data/views.csv. The [weekly page](https://github.com/${{ github.repository }}/blob/main/data/reports/latest.md) is updated. Later edits to this issue are not recorded."
+          fi
+          gh api "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" -f body="$body"

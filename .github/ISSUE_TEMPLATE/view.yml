@@ -1,0 +1,39 @@
+name: Weekly view
+description: Say which scenario the market is underpricing. Timestamped by GitHub when you submit.
+title: "View: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You start from the market's weights on the [weekly page](https://github.com/aarushbajaj16/rates-forecast-system/blob/main/data/reports/latest.md)
+        and move points only for a reason you can name. **Editing this issue later changes nothing in the log.**
+        To change your view, open a new one.
+  - type: input
+    id: forecaster
+    attributes:
+      label: Forecaster
+      description: Your name as it should appear in the log.
+    validations:
+      required: true
+  - type: textarea
+    id: moves
+    attributes:
+      label: Points to move
+      description: One scenario per line. The moves must add up to 0. Leave empty if you agree with the market.
+      placeholder: |
+        downturn +10
+        central -10
+  - type: input
+    id: reason
+    attributes:
+      label: Reason
+      description: One line. What does the market have wrong? If you moved nothing, write "agree with market".
+    validations:
+      required: true
+  - type: input
+    id: wrong_if
+    attributes:
+      label: What would prove me wrong
+      description: One line. Something you will be able to check.
+    validations:
+      required: true
