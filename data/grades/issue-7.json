@@ -1,0 +1,29 @@
+{
+ "issue": 7,
+ "score": -1,
+ "late": true,
+ "logged_at_utc": "2026-12-30T00:53:11Z",
+ "grade": {
+  "type": "votes",
+  "meeting_id": "2026-12",
+  "published_jst": "2026-12-18 11:53",
+  "link": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+  "decided_rate": 1.5,
+  "dissents": [
+   {
+    "member": "Asada Toichiro",
+    "wanted_rate": 1.25
+   },
+   {
+    "member": "Sato Ayano",
+    "wanted_rate": 1.25
+   }
+  ],
+  "quote": "by a 7-2 majority vote",
+  "graded_by": "claude-opus-5-6"
+ },
+ "text_sha256": {
+  "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf": "51ce5d1d979d5869f75fa41baab9d49188bc54bebee6ae493f444825ac941136"
+ },
+ "credit": "Quotes: Bank of Japan"
+}
