@@ -31,5 +31,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - run: python -m boj.snapshot --trigger ci-dry-run --out-dir /tmp/snap --print
+      - name: The BoJ site can be read from here (a page and a PDF)
+        run: |
+          set -o pipefail
+          python -m boj.documents https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm | wc -w
+          python -m boj.documents https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf | wc -w
       - name: Versions A and B on the dry-run snapshot (printed, not logged)
         run: python -m boj.model_forecast --snapshot-file "$(ls /tmp/snap/*/*.csv | head -1)"

@@ -71,7 +71,8 @@ from pathlib import Path
 
 import yaml
 
-SIGNAL_COLUMNS = ["observed_at_utc", "signal_id", "value", "source_url", "note"]
+SIGNAL_COLUMNS = ["observed_at_utc", "signal_id", "value", "source_url", "note",
+                  "graded_by", "method", "logged_at_utc"]
 RULEBOOK_STATUSES = ("placeholder", "frozen")
 
 

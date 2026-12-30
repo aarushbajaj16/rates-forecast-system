@@ -114,7 +114,7 @@ def _pick(text: str, table: dict, field: str):
     raise SignalRejected(f"{field}: {text!r} is not one of the form's options")
 
 
-def _one_line(*parts: str) -> str:
+def one_line(*parts: str) -> str:
     return " | ".join(" ".join(p.split()) for p in parts if p and p.strip() and p.strip() != "_No response_")
 
 
@@ -139,14 +139,14 @@ def parse_issue(issue: dict, rulebook_signals: set[str]) -> dict:
         direction = raw.get("direction", "")
         value = _pick(direction, LEAK_DIRECTION, "Direction")
         signal_id = "press_leak"
-        note = _one_line(raw.get("outlet", ""), raw.get("strength", ""), direction,
+        note = one_line(raw.get("outlet", ""), raw.get("strength", ""), direction,
                          f"meeting {raw.get('meeting', '').split(' ')[0]}",
                          f"pushback: {raw.get('pushback', '')}", raw.get("headline", ""))
     elif kind == "tone":
         signal_id = _pick(raw.get("kind", ""), TONE_KIND, "What it is")
         value = _pick(raw.get("score", ""), TONE_SCORE, "Score")
         blind = bool(re.search(r"-\s*\[[xX]\]", raw.get("blind", "")))
-        note = _one_line(raw.get("kind", ""), raw.get("reason", ""),
+        note = one_line(raw.get("kind", ""), raw.get("reason", ""),
                          "scored blind" if blind else "NOT scored blind")
     else:
         signal_id = (raw.get("signal_id", "").split() or [""])[0]
@@ -154,7 +154,7 @@ def parse_issue(issue: dict, rulebook_signals: set[str]) -> dict:
             value = float(raw.get("value", "").strip())
         except ValueError:
             raise SignalRejected(f"Value must be a number, got {raw.get('value', '')!r}") from None
-        note = _one_line(raw.get("note", ""))
+        note = one_line(raw.get("note", ""))
 
     if signal_id not in rulebook_signals:
         raise SignalRejected(f"signal {signal_id!r} is not in config/{RULEBOOK}")
@@ -177,17 +177,23 @@ def build_row(issue: dict, confirmer: str, confirmed_at: datetime, rulebook_sign
     opened = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00"))
     lag_h = (opened - published).total_seconds() / 3600
     audit = f"issue #{issue['number']} opened {_ts(opened)} ({lag_h:.0f}h after publication), confirmed {_ts(confirmed_at)} by {confirmer}"
-    row["note"] = _one_line(row["note"], audit)
+    row["note"] = one_line(row["note"], audit)
+    row.update(graded_by=f"human:{confirmer}", method="issue form", logged_at_utc=_ts(confirmed_at))
     return row
 
 
 def append_row(path: Path, row: dict) -> bool:
-    """Append-only. False if this (signal_id, source_url) is already logged."""
+    """Append-only. False if this (signal_id, source_url) is already logged.
+
+    One exception, for spot checks: a person's row is added even if an automatic one exists.
+    Both rows stay in the file, and boj/update.py uses the later row, i.e. the person's."""
     if path.exists():
         with path.open() as f:
-            for r in csv.DictReader(f):
-                if r["signal_id"] == row["signal_id"] and r["source_url"] == row["source_url"]:
-                    return False
+            same = [r for r in csv.DictReader(f)
+                    if r["signal_id"] == row["signal_id"] and r["source_url"] == row["source_url"]]
+        human = row["graded_by"].startswith("human:")
+        if any(r["graded_by"].startswith("human:") or not human for r in same):
+            return False
     new = not path.exists() or path.stat().st_size == 0
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", newline="") as f:

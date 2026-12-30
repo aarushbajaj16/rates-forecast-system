@@ -10,7 +10,7 @@ body:
     value: |-
       How this gets logged: check every field against the source, then add the label **confirmed**. A bot then adds one row to `data/signals.csv` and closes the issue. To throw an entry away, close it with the label **rejected** instead. Edits after confirming change nothing.
 
-      Use the scoring guide in `docs/tone_scoring_guide.md` and the fixed Claude prompt in `docs/agents/tone_prompt_v1.md`. Score against the PREVIOUS comparable item (last Ueda press conference, last Summary of Opinions), not in absolute terms.
+      Claude normally grades tone. Use this form to **overrule** a grade: give the same link and your own score (guide: `docs/tone_scoring_guide.md`). Your row is the one used from then on.
 - type: input
   id: published
   attributes:

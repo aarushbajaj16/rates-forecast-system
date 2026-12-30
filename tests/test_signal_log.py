@@ -9,7 +9,7 @@ import yaml
 from boj.config import load_yaml
 from boj.signal_log import (LEAK_LABELS, OTHER_LABELS, TONE_LABELS, SignalRejected, append_row,
                             build_row, main, parse_published)
-from boj.update import load_rulebook, load_signals
+from boj.update import SIGNAL_COLUMNS, load_rulebook, load_signals
 
 ROOT = Path(__file__).parent.parent
 RULEBOOK = load_yaml("rulebook_v1.yaml")
@@ -110,7 +110,7 @@ def test_confirmation_by_stranger_does_not_count():
 
 def test_append_is_deduplicated_and_readable_by_update(tmp_path):
     path = tmp_path / "signals.csv"
-    path.write_text("observed_at_utc,signal_id,value,source_url,note\n")   # header only, as committed
+    path.write_text(",".join(SIGNAL_COLUMNS) + "\n")   # header only, as committed
     row = build_row(issue("Leak: x", LEAK), "aarushbajaj16", NOW, SIGNALS)
     assert append_row(path, dict(row)) is True
     assert append_row(path, dict(row)) is False

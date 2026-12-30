@@ -22,6 +22,7 @@ frozen_on: null              # YYYY-MM-DD when frozen
 changelog:
   - "v1 template (Claude, 2026-12-15): structure only, all effects 0."
   - "v1 template (Claude, 2026-12-15): added last_meeting cluster with last_meeting_dissent and summary_of_opinions (agreed signal list, 15 Dec). Effects 0."
+  - "v1 template (Claude, 2026-12-30): last_meeting_dissent now covers votes to hold against a hike (-1) and unanimous votes (0). Proposed: Aarush approves by merging. Effects 0."
 
 # ---- Layer 1: turning snapshot prices into the market prior (method choices) ----
 market_prior:
@@ -95,7 +96,7 @@ signals:
     source: placeholder
   last_meeting_dissent:
     cluster: last_meeting
-    value: "+1 one or more board members dissented in favour of a hike at the last meeting; -1 dissent in favour of easing"
+    value: "+1 dissenters at the last meeting wanted a higher rate than was decided; -1 they wanted a lower one, including voting to hold against a hike; 0 no rate dissent, or they cancel out"
     meetings_ahead: 1
     expires_after_days: 60
     log_lr: {cut_any: 0.0, hike25: 0.0, hike_gt25: 0.0}   # PLACEHOLDER

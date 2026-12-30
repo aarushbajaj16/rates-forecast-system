@@ -1,0 +1,25 @@
+# How document comparisons and board votes become one number (+1, 0 or -1).
+# These are SCORING rules, not probabilities. How far a score moves a forecast is set
+# separately by log_lr in the rulebook, and every log_lr is still 0.
+# Plain-language maths: docs/tone_grading.md.  Code: boj/grading.py.
+#
+# Once the first row has been logged with this file, do not edit it: copy it to
+# signal_rules_v2.yaml and add a changelog entry. Changes apply to future documents only.
+version: 1
+status: proposed        # Aarush approves by merging the pull request that adds this file
+changelog:
+  - "v1 (drafted by Claude, 2026-12-30): first version."
+
+tone:
+  prompt: tone_grader_v1          # docs/agents/tone_grader_v1.md
+  topics: [rate_path, inflation, wages, risks, yen]
+  # score = +1 if (hawkish topics - dovish topics) >= min_net, -1 if <= -min_net, else 0
+  min_net: 1
+
+votes:
+  # Each dissenter counts by the rate they wanted against the rate that was decided:
+  wanted_higher: 1
+  wanted_lower: -1                # includes voting to HOLD when the board hiked
+  # score = the sign of the total; 0 if nobody dissented on the rate, or if they cancel out
+
+late_after_hours: 48              # a document graded later than this after publication is marked LATE
