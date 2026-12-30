@@ -108,6 +108,7 @@ class ScenarioFit:
     wobble: dict[str, float]                 # typical move of each weight for 1bp noise in prices
     price_error_bp: dict[str, float]         # per contract: rate implied by the mix minus the market's
     warnings: list[str] = field(default_factory=list)
+    scenario_rates: dict[str, dict[str, float]] = field(default_factory=dict)   # contract -> scenario -> average rate, %
 
 
 def fit_weights(prices: dict[str, float], cfg: dict, meetings: list[Meeting], fixings: dict[date, float],
@@ -145,4 +146,5 @@ def fit_weights(prices: dict[str, float], cfg: dict, meetings: list[Meeting], fi
         warnings.append(f"weights are unstable: 1bp of price noise moves {scen[names[int(np.argmax(wobble))]]['name']} "
                         f"by about {max(wobble) * 100:.0f} points")
     return ScenarioFit(dict(zip(names, map(float, w))), dict(zip(names, map(float, wobble))),
-                       dict(zip(contracts, map(float, err))), warnings)
+                       dict(zip(contracts, map(float, err))), warnings,
+                       {c: dict(zip(names, map(float, row))) for c, row in zip(contracts, F)})

@@ -44,10 +44,15 @@ jobs:
         if: steps.path.outcome == 'success'
         continue-on-error: true
         run: python -m boj.scenario_log
+      - name: Weekly page (data/reports/latest.md)
+        id: page
+        if: steps.scenarios.outcome == 'success'
+        continue-on-error: true
+        run: python -m boj.weekly_page
       - name: Commit snapshot (server-side timestamp)
         run: scripts/commit_data.sh "Market snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
       - name: Fail the run if any venue or the model failed
-        if: steps.fetch.outcome == 'failure' || steps.model.outcome == 'failure' || steps.path.outcome == 'failure' || steps.scenarios.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.model.outcome == 'failure' || steps.path.outcome == 'failure' || steps.scenarios.outcome == 'failure' || steps.page.outcome == 'failure'
         run: |
-          echo "A venue, the model, the market path or the scenario weights failed; see data/snapshots/fetch_log.csv and the log above" >&2
+          echo "A venue, the model, the market path the scenario weights or the weekly page failed; see data/snapshots/fetch_log.csv and the log above" >&2
           exit 1

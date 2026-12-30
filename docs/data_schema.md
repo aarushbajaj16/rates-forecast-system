@@ -71,6 +71,23 @@ for settlement dates on or after `frozen_on`. Maths: [scenarios_maths.md](scenar
 | warnings | poor fit, unstable weights or an overtaken scenario |
 | market_snapshot_file | the prediction-market snapshot used |
 
+## data/views.csv
+
+Your weekly path view (version C for the path): one row per (view, scenario). Written by
+`boj/view_log.py` from a "View" issue. Rejected while the scenarios file is a draft.
+
+| column | meaning |
+|---|---|
+| view_id, created_at_utc, logged_at_utc | `issue-<n>`, GitHub's creation time (the time of the view), and when the bot wrote it |
+| github_user, forecaster | issue author, and the name typed |
+| scenarios_version, settlement_date | the scenarios file, and the market weights the view started from (the latest saved before the issue was opened) |
+| scenario, market_weight, points, weight | your weight = market weight + points / 100 |
+| reason, wrong_if | why you moved, and what would prove you wrong |
+| issue_url | link to the issue |
+
+`data/reports/latest.md` is the weekly page, rewritten each day; `data/reports/<date>-issue-<n>.md` is
+the copy made when a view is logged, and is never rewritten.
+
 ## data/forecasts.csv (long format)
 
 One row per (forecast, meeting, outcome). A one-meeting forecast is 4 rows; a path forecast
