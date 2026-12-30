@@ -36,5 +36,7 @@ jobs:
           set -o pipefail
           python -m boj.documents https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm | wc -w
           python -m boj.documents https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf | wc -w
+      - name: TONA futures, fixings and the market path (printed, not saved)
+        run: python -m boj.futures --no-save
       - name: Versions A and B on the dry-run snapshot (printed, not logged)
         run: python -m boj.model_forecast --snapshot-file "$(ls /tmp/snap/*/*.csv | head -1)"

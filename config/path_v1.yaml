@@ -1,0 +1,20 @@
+# How the market's BoJ rate path is worked out from TONA futures. METHOD CHOICES, not views.
+# Maths: docs/curve_maths.md. Code: boj/curve.py. Proposed by Claude, for Aarush to approve.
+version: 1
+
+# TONA (the actual overnight rate) sits slightly below the policy rate. The gap is
+# averaged over the last few fixings since the rate last changed.
+spread:
+  lookback_fixings: 5
+  max_abs_bp: 10        # a bigger gap means boj_policy_rates.yaml is probably out of date: stop
+
+# One futures price covers about two meetings, so something else has to split it.
+# Each number is "how far off, in basis points, this source may be before it hurts".
+# Smaller = trusted more.
+split:
+  futures_bp: 0.25              # nearly exact: half of JPX's smallest price step
+  prediction_markets_bp: 2.5    # Kalshi and Polymarket odds, for the meetings they cover
+  smoothness_bp: 25             # weak preference for similar moves at neighbouring meetings
+
+# Turning a prediction-market outcome into an expected move, in basis points.
+outcome_bp: {cut_any: -25, hold: 0, hike25: 25, hike_gt25: 50}

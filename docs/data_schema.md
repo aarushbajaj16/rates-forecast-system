@@ -31,6 +31,31 @@ last prices, and prices are risk-neutral. Converting prices to probabilities is 
 
 `data/snapshots/fetch_log.csv` has one line per venue per run: status, rows, error.
 
+## data/futures/
+
+| file | one row per | columns |
+|---|---|---|
+| `tona_settlements.csv` | settlement date and contract | `settlement_date` (JPX's date), `contract_month` (YYYYMM), `settlement_price`, `fetched_at_utc` |
+| `tona_fixings.csv` | business day | `date`, `tona` (final average overnight rate, %; source: Bank of Japan), `fetched_at_utc` |
+
+## data/paths.csv
+
+The market's rate path, one row per (settlement date, meeting). Maths: [curve_maths.md](curve_maths.md).
+
+| column | meaning |
+|---|---|
+| settlement_date | the day of the futures prices |
+| computed_at_utc | when it was worked out |
+| path_version | version of config/path_v1.yaml |
+| meeting_id, effective | the meeting, and the first day a new rate would apply |
+| rate_before | policy rate before the first meeting in the path, % |
+| implied_rate | expected policy rate after the meeting, % |
+| change_bp | expected move at the meeting, in bp, with prediction markets helping to split contracts |
+| change_bp_futures_only | the same without prediction markets. A big difference means the split is a guess |
+| tona_spread_bp | TONA minus the policy rate |
+| max_price_error_bp | worst mismatch between the path and the futures prices |
+| market_snapshot_file | the prediction-market snapshot used. Taken some hours after the futures settled |
+
 ## data/forecasts.csv (long format)
 
 One row per (forecast, meeting, outcome). A one-meeting forecast is 4 rows; a path forecast

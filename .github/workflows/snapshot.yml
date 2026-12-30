@@ -2,9 +2,11 @@ name: Daily market snapshot
 
 on:
   schedule:
-    # 07:00 UTC = 16:00 JST, after the Tokyo close. GitHub may start this late;
-    # the true time is in each row's fetched_at_utc and in the commit.
-    - cron: "0 7 * * *"
+    # 08:17 UTC = 17:17 JST, after JPX publishes settlement prices (about 16:45 JST).
+    # Not on the hour, when GitHub is busiest. It may still start late; the true time
+    # is in each row's fetched_at_utc and in the commit. Settlement prices carry
+    # their own date, so a late run gets the same ones.
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,10 +34,15 @@ jobs:
         if: steps.fetch.outputs.snapshot_file != ''
         continue-on-error: true
         run: python -m boj.model_forecast --snapshot-file "${{ steps.fetch.outputs.snapshot_file }}" --log
+      - name: TONA futures and the market path
+        id: path
+        if: always()
+        continue-on-error: true
+        run: python -m boj.futures
       - name: Commit snapshot (server-side timestamp)
         run: scripts/commit_data.sh "Market snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
       - name: Fail the run if any venue or the model failed
-        if: steps.fetch.outcome == 'failure' || steps.model.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.model.outcome == 'failure' || steps.path.outcome == 'failure'
         run: |
-          echo "A venue or the model step failed; see data/snapshots/fetch_log.csv and the log above" >&2
+          echo "A venue, the model or the market path failed; see data/snapshots/fetch_log.csv and the log above" >&2
           exit 1

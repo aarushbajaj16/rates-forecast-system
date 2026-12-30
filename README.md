@@ -8,7 +8,8 @@ Design and reasoning: [CLAUDE.md](CLAUDE.md). Data columns: [docs/data_schema.md
 
 | Piece | Where | What it does |
 |---|---|---|
-| Daily snapshot | `.github/workflows/snapshot.yml`, `boj/snapshot.py` | 07:00 UTC daily: raw Kalshi and Polymarket prices for every open BoJ meeting market, committed by the Actions bot |
+| Daily snapshot | `.github/workflows/snapshot.yml`, `boj/snapshot.py` | 08:17 UTC daily: raw Kalshi and Polymarket prices for every open BoJ meeting market, committed by the Actions bot |
+| Market path | `boj/futures.py`, `boj/curve.py` | In the same daily run: saves TONA futures prices (JPX) and TONA fixings (source: Bank of Japan), and works out the BoJ rate path they imply. Maths: [docs/curve_maths.md](docs/curve_maths.md). After every BoJ meeting, update `config/boj_policy_rates.yaml` |
 | Forecast log | `.github/ISSUE_TEMPLATE/forecast.yml`, `.github/workflows/forecast.yml`, `boj/forecast_log.py` | Open a **Forecast** issue; a bot validates it, takes a market snapshot, appends to `data/forecasts.csv`, and replies |
 | Model forecasts | `boj/model_forecast.py`, `boj/market_prior.py`, `boj/update.py` | After each daily snapshot, logs version A (market only) and, once `config/rulebook_v1.yaml` is frozen, version B (market moved by pre-registered signal likelihood ratios). Maths: [docs/update_maths.md](docs/update_maths.md) |
 | Signal log | `.github/ISSUE_TEMPLATE/signal_*.yml`, `.github/workflows/signal.yml`, `boj/signal_log.py` | Leak stories, tone scores and other signals: open (or let the news agent draft) an issue, add the label `confirmed`, and a bot appends it to `data/signals.csv` |
