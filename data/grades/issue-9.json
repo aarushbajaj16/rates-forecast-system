@@ -1,0 +1,56 @@
+{
+ "issue": 9,
+ "score": 0,
+ "late": true,
+ "logged_at_utc": "2026-12-30T00:53:54Z",
+ "grade": {
+  "type": "tone",
+  "document": "ueda_speech",
+  "published_jst": "2026-12-24 13:06",
+  "link": "https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm",
+  "previous": {
+   "link": "https://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
+   "published_on": "2026-11-30"
+  },
+  "marks": {
+   "rate_path": {
+    "mark": "same",
+    "new_quote": "raise the policy interest rate and adjust the degree of monetary accommodation in response to developments in economic activity and prices",
+    "previous_quote": "the Bank will continue to raise the policy interest rate and adjust the degree of monetary accommodation",
+    "why": "Both speeches say rates will keep rising if the economy and prices develop as expected."
+   },
+   "inflation": {
+    "mark": "not discussed",
+    "new_quote": "",
+    "previous_quote": "",
+    "why": "This speech is about AI and does not assess underlying inflation."
+   },
+   "wages": {
+    "mark": "not discussed",
+    "new_quote": "",
+    "previous_quote": "",
+    "why": "Wages come up only as a way to move workers between industries, not as a view on pay growth."
+   },
+   "risks": {
+    "mark": "same",
+    "new_quote": "developments in the profitability and financing of AI-related investment on the real economy",
+    "previous_quote": "it is necessary to pay attention to the profitability of such investment and to developments in financing",
+    "why": "The AI investment risk is described the same way in both."
+   },
+   "yen": {
+    "mark": "same",
+    "new_quote": "Combined with the depreciation of the yen, this has led to a surge in business-to-business prices",
+    "previous_quote": "in addition to high crude oil prices and the depreciation of the yen",
+    "why": "Both name the weak yen as one reason that business prices are rising."
+   }
+  },
+  "graded_by": "claude-opus-5-6",
+  "prompt": "tone_grader_v1",
+  "saw_market_reaction": false
+ },
+ "text_sha256": {
+  "https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm": "983d950316c45ec61de9a0d1e65cd8bd5fda1521cdfa5b086cfbd74115d54fd3",
+  "https://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm": "b701b2efb77c2b4e4b14819b03713e86af39f09b9786c2314c7cd8370d995152"
+ },
+ "credit": "Quotes: Bank of Japan"
+}
